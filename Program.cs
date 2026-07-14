@@ -1,11 +1,14 @@
+using TransportLogisticsManagement.Services.Dashboard;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Đăng ký các dịch vụ MVC.
+// Register application services.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IDashboardService, MockDashboardService>();
 
 var app = builder.Build();
 
-// Cấu hình pipeline xử lý HTTP.
+// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -20,6 +23,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Dashboard}/{action=Index}/{id?}");
 
 app.Run();
