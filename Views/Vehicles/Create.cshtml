@@ -1,0 +1,41 @@
+@model VehicleFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm phương tiện";
+}
+
+<div class="module-heading form-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb module-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Phương tiện</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thêm mới</li>
+            </ol>
+        </nav>
+        <h1>Thêm phương tiện</h1>
+        <p>Nhập đầy đủ thông tin để bổ sung phương tiện vào hệ thống.</p>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" asp-antiforgery="true" class="vehicle-form-card" novalidate>
+    <partial name="_VehicleForm" model="Model" />
+
+    <div class="form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2-circle"></i> Lưu phương tiện
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/vehicles.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/vehicles.js" asp-append-version="true"></script>
+}

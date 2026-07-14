@@ -1,0 +1,402 @@
+@model VehicleIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Quản lý phương tiện";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc"
+                ? "bi-arrow-up"
+                : "bi-arrow-down";
+
+    string? AriaSort(string column) =>
+        Model.SortBy != column
+            ? null
+            : Model.SortDirection == "asc" ? "ascending" : "descending";
+
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    var successMessage = TempData["VehicleSuccessMessage"]?.ToString();
+    var errorMessage = TempData["VehicleErrorMessage"]?.ToString();
+}
+
+<div class="module-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb module-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Phương tiện</li>
+            </ol>
+        </nav>
+        <h1>Quản lý phương tiện</h1>
+        <p>Theo dõi thông tin, đăng kiểm và trạng thái hoạt động của đội xe.</p>
+    </div>
+    <a class="btn btn-primary module-primary-button" asp-action="Create">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Thêm phương tiện
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div id="vehicleFlashMessage"
+         class="alert alert-success d-flex align-items-center"
+         role="alert"
+         data-type="success"
+         data-message="@successMessage">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span>@successMessage</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="vehicleFlashMessage"
+         class="alert alert-danger d-flex align-items-center"
+         role="alert"
+         data-type="error"
+         data-message="@errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+<section class="vehicle-filter-card" aria-label="Tìm kiếm và lọc phương tiện">
+    <form asp-action="Index" method="get" class="vehicle-filter-form" id="vehicleFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+
+        <div class="filter-field filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="input-icon-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Nhập mã xe hoặc biển số..."
+                       autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="filter-field">
+            <label asp-for="VehicleTypeId">Loại xe</label>
+            <select asp-for="VehicleTypeId" class="form-select">
+                <option value="">Tất cả loại xe</option>
+                @foreach (var vehicleType in Model.VehicleTypes)
+                {
+                    <option value="@vehicleType.Id">@vehicleType.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label asp-for="Status">Trạng thái</label>
+            <select asp-for="Status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+        </div>
+
+        <div class="filter-field filter-page-size">
+            <label asp-for="PageSize">Hiển thị</label>
+            <select asp-for="PageSize" class="form-select" id="vehiclePageSize">
+                <option value="10">10 dòng</option>
+                <option value="20">20 dòng</option>
+                <option value="50">50 dòng</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel" aria-hidden="true"></i>
+                Áp dụng
+            </button>
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                Đặt lại
+            </a>
+        </div>
+    </form>
+</section>
+
+<section class="vehicle-table-card" aria-label="Danh sách phương tiện">
+    <div class="table-card-heading">
+        <div>
+            <h2>Danh sách phương tiện</h2>
+            <p>Tìm thấy <strong>@Model.TotalItems</strong> phương tiện phù hợp.</p>
+        </div>
+        <span class="table-card-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table vehicle-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@AriaSort("vehicleCode")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="vehicleCode"
+                               asp-route-sortDirection="@NextSortDirection("vehicleCode")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Mã phương tiện <i class="bi @SortIcon("vehicleCode")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("licensePlate")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="licensePlate"
+                               asp-route-sortDirection="@NextSortDirection("licensePlate")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Biển số <i class="bi @SortIcon("licensePlate")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("vehicleType")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="vehicleType"
+                               asp-route-sortDirection="@NextSortDirection("vehicleType")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Loại xe <i class="bi @SortIcon("vehicleType")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("brand")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="brand"
+                               asp-route-sortDirection="@NextSortDirection("brand")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Hãng xe <i class="bi @SortIcon("brand")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("manufactureYear")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="manufactureYear"
+                               asp-route-sortDirection="@NextSortDirection("manufactureYear")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Năm SX <i class="bi @SortIcon("manufactureYear")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("loadCapacity")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="loadCapacity"
+                               asp-route-sortDirection="@NextSortDirection("loadCapacity")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Tải trọng <i class="bi @SortIcon("loadCapacity")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col">Tài xế phụ trách</th>
+                        <th scope="col" aria-sort="@AriaSort("registrationDate")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="registrationDate"
+                               asp-route-sortDirection="@NextSortDirection("registrationDate")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Ngày đăng kiểm <i class="bi @SortIcon("registrationDate")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("registrationExpiryDate")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="registrationExpiryDate"
+                               asp-route-sortDirection="@NextSortDirection("registrationExpiryDate")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Hết hạn đăng kiểm <i class="bi @SortIcon("registrationExpiryDate")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("status")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                               asp-route-status="@Model.Status"
+                               asp-route-sortBy="status"
+                               asp-route-sortDirection="@NextSortDirection("status")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Trạng thái <i class="bi @SortIcon("status")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vehicle in Model.Items)
+                    {
+                        <tr>
+                            <td><strong class="vehicle-code">@vehicle.VehicleCode</strong></td>
+                            <td><span class="license-plate">@vehicle.LicensePlate</span></td>
+                            <td>@vehicle.VehicleTypeName</td>
+                            <td>@vehicle.Brand</td>
+                            <td>@vehicle.ManufactureYear</td>
+                            <td>@vehicle.LoadCapacity.ToString("N2", viCulture) tấn</td>
+                            <td><span class="driver-unassigned"><i class="bi bi-person-dash"></i>@vehicle.ResponsibleDriverName</span></td>
+                            <td>@vehicle.RegistrationDate.ToString("dd/MM/yyyy")</td>
+                            <td><span class="registration-date @vehicle.RegistrationExpiryCssClass">@vehicle.RegistrationExpiryDate.ToString("dd/MM/yyyy")</span></td>
+                            <td><span class="vehicle-status @vehicle.StatusCssClass"><i></i>@vehicle.StatusDisplayName</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="action-button action-details"
+                                       asp-action="Details"
+                                       asp-route-id="@vehicle.Id"
+                                       title="Xem chi tiết"
+                                       aria-label="Xem chi tiết @vehicle.VehicleCode">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a class="action-button action-edit"
+                                       asp-action="Edit"
+                                       asp-route-id="@vehicle.Id"
+                                       title="Chỉnh sửa"
+                                       aria-label="Chỉnh sửa @vehicle.VehicleCode">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="Delete"
+                                          asp-route-id="@vehicle.Id"
+                                          method="post"
+                                          asp-antiforgery="true"
+                                          class="d-inline js-delete-vehicle"
+                                          data-vehicle="@vehicle.LicensePlate">
+                                        <button class="action-button action-delete"
+                                                type="submit"
+                                                title="Xóa"
+                                                aria-label="Xóa @vehicle.VehicleCode">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="vehicle-pagination">
+            <span>Hiển thị @Model.FirstItemNumber–@Model.LastItemNumber trong @Model.TotalItems kết quả</span>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang phương tiện">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : null)">
+                            @if (Model.Page <= 1)
+                            {
+                                <span class="page-link" aria-disabled="true" aria-label="Không có trang trước">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </span>
+                            }
+                            else
+                            {
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                                   asp-route-status="@Model.Status"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-page="@(Model.Page - 1)"
+                                   aria-label="Trang trước">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </li>
+
+                        @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : null)">
+                                @if (pageNumber == Model.Page)
+                                {
+                                    <span class="page-link" aria-current="page" aria-label="Trang @pageNumber, trang hiện tại">@pageNumber</span>
+                                }
+                                else
+                                {
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-searchTerm="@Model.SearchTerm"
+                                       asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                                       asp-route-status="@Model.Status"
+                                       asp-route-sortBy="@Model.SortBy"
+                                       asp-route-sortDirection="@Model.SortDirection"
+                                       asp-route-pageSize="@Model.PageSize"
+                                       asp-route-page="@pageNumber"
+                                       aria-label="Trang @pageNumber">@pageNumber</a>
+                                }
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)">
+                            @if (Model.Page >= Model.TotalPages)
+                            {
+                                <span class="page-link" aria-disabled="true" aria-label="Không có trang sau">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </span>
+                            }
+                            else
+                            {
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-vehicleTypeId="@Model.VehicleTypeId"
+                                   asp-route-status="@Model.Status"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-page="@(Model.Page + 1)"
+                                   aria-label="Trang sau">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="vehicle-empty-state">
+            <span><i class="bi bi-truck-flatbed"></i></span>
+            <h2>Không tìm thấy phương tiện</h2>
+            <p>Hãy thay đổi từ khóa, bộ lọc hoặc thêm phương tiện mới.</p>
+            <a class="btn btn-primary" asp-action="Create">
+                <i class="bi bi-plus-lg"></i> Thêm phương tiện
+            </a>
+        </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/vehicles.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/vehicles.js" asp-append-version="true"></script>
+}

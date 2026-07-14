@@ -1,0 +1,97 @@
+@model VehicleDetailsViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Chi tiết phương tiện";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var vietnamOffset = TimeSpan.FromHours(7);
+}
+
+<div class="module-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb module-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Phương tiện</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <h1>Chi tiết phương tiện</h1>
+        <p>Thông tin đầy đủ của phương tiện @Model.VehicleCode.</p>
+    </div>
+    <div class="heading-actions">
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil"></i> Chỉnh sửa
+        </a>
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post"
+              asp-antiforgery="true"
+              class="d-inline js-delete-vehicle"
+              data-vehicle="@Model.LicensePlate">
+            <button class="btn btn-outline-danger" type="submit">
+                <i class="bi bi-trash"></i> Xóa
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="vehicle-details-grid">
+    <section class="details-identity-card">
+        <div class="vehicle-illustration"><i class="bi bi-truck-front-fill"></i></div>
+        <span class="vehicle-status @Model.StatusCssClass"><i></i>@Model.StatusDisplayName</span>
+        <h2>@Model.LicensePlate</h2>
+        <p>@Model.VehicleCode</p>
+        <div class="identity-type"><i class="bi bi-tag"></i>@Model.VehicleTypeName</div>
+    </section>
+
+    <section class="details-card">
+        <div class="details-card-heading">
+            <span><i class="bi bi-info-circle"></i></span>
+            <div><h2>Thông tin phương tiện</h2><p>Thông tin kỹ thuật và nhận diện.</p></div>
+        </div>
+        <dl class="details-list">
+            <div><dt>Hãng xe</dt><dd>@Model.Brand</dd></div>
+            <div><dt>Năm sản xuất</dt><dd>@Model.ManufactureYear</dd></div>
+            <div><dt>Tải trọng</dt><dd>@Model.LoadCapacity.ToString("N2", viCulture) tấn</dd></div>
+            <div><dt>Màu xe</dt><dd>@(Model.Color ?? "Chưa cập nhật")</dd></div>
+            <div><dt>Tài xế phụ trách</dt><dd>@Model.ResponsibleDriverName</dd></div>
+        </dl>
+    </section>
+
+    <section class="details-card">
+        <div class="details-card-heading">
+            <span><i class="bi bi-shield-check"></i></span>
+            <div><h2>Thông tin đăng kiểm</h2><p>Thời gian hiệu lực đăng kiểm.</p></div>
+        </div>
+        <dl class="details-list">
+            <div><dt>Ngày đăng kiểm</dt><dd>@Model.RegistrationDate.ToString("dd/MM/yyyy")</dd></div>
+            <div><dt>Ngày hết hạn</dt><dd><span class="registration-date @Model.RegistrationExpiryCssClass">@Model.RegistrationExpiryDate.ToString("dd/MM/yyyy")</span></dd></div>
+            <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+            <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+
+    <section class="details-card details-notes-card">
+        <div class="details-card-heading">
+            <span><i class="bi bi-journal-text"></i></span>
+            <div><h2>Ghi chú</h2><p>Thông tin bổ sung về phương tiện.</p></div>
+        </div>
+        <p class="details-notes">@(Model.Notes ?? "Chưa có ghi chú cho phương tiện này.")</p>
+    </section>
+</div>
+
+<div class="details-footer-actions">
+    <a class="btn btn-light" asp-action="Index">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/vehicles.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/vehicles.js" asp-append-version="true"></script>
+}

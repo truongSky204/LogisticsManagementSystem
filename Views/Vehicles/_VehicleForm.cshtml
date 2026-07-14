@@ -1,0 +1,99 @@
+@model VehicleFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
+
+<div class="form-section">
+    <div class="form-section-heading">
+        <span><i class="bi bi-card-text"></i></span>
+        <div>
+            <h2>Thông tin cơ bản</h2>
+            <p>Thông tin nhận diện và phân loại phương tiện.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="VehicleCode" class="form-label required-label"></label>
+            <input asp-for="VehicleCode" class="form-control text-uppercase" placeholder="VD: XE-0001" autocomplete="off" />
+            <span asp-validation-for="VehicleCode" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="LicensePlate" class="form-label required-label"></label>
+            <input asp-for="LicensePlate" class="form-control text-uppercase js-license-plate" placeholder="VD: 51D-123.45" autocomplete="off" />
+            <span asp-validation-for="LicensePlate" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="VehicleTypeId" class="form-label required-label"></label>
+            <select asp-for="VehicleTypeId" class="form-select">
+                <option value="0">-- Chọn loại xe --</option>
+                @foreach (var vehicleType in Model.VehicleTypes)
+                {
+                    <option value="@vehicleType.Id">@vehicleType.Name</option>
+                }
+            </select>
+            <span asp-validation-for="VehicleTypeId" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Brand" class="form-label required-label"></label>
+            <input asp-for="Brand" class="form-control" placeholder="VD: Hyundai, Isuzu..." autocomplete="off" />
+            <span asp-validation-for="Brand" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ManufactureYear" class="form-label required-label"></label>
+            <input asp-for="ManufactureYear" class="form-control" type="number" min="1900" max="2100" />
+            <span asp-validation-for="ManufactureYear" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="LoadCapacity" class="form-label required-label"></label>
+            <div class="input-group">
+                <input asp-for="LoadCapacity" class="form-control" type="number" min="0.01" step="0.01" placeholder="0,00" />
+                <span class="input-group-text">tấn</span>
+            </div>
+            <span asp-validation-for="LoadCapacity" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Color" class="form-label"></label>
+            <input asp-for="Color" class="form-control" placeholder="VD: Trắng" autocomplete="off" />
+            <span asp-validation-for="Color" class="text-danger field-validation"></span>
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
+    <div class="form-section-heading">
+        <span><i class="bi bi-shield-check"></i></span>
+        <div>
+            <h2>Đăng kiểm và trạng thái</h2>
+            <p>Thời hạn đăng kiểm và tình trạng khai thác hiện tại.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="RegistrationDate" class="form-label required-label"></label>
+            <input asp-for="RegistrationDate" class="form-control" type="date" />
+            <span asp-validation-for="RegistrationDate" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="RegistrationExpiryDate" class="form-label required-label"></label>
+            <input asp-for="RegistrationExpiryDate" class="form-control" type="date" />
+            <span asp-validation-for="RegistrationExpiryDate" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label required-label"></label>
+            <select asp-for="Status" class="form-select">
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="Status" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Nhập thông tin bổ sung về phương tiện..."></textarea>
+            <div class="form-hint">Tối đa 1.000 ký tự.</div>
+            <span asp-validation-for="Notes" class="text-danger field-validation"></span>
+        </div>
+    </div>
+</div>
