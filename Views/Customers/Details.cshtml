@@ -1,0 +1,94 @@
+@model CustomerDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+    var vietnamOffset = TimeSpan.FromHours(7);
+    var initials = string.Concat(
+        Model.Name
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(part => char.ToUpperInvariant(part[0])));
+}
+
+<div class="customers-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb customers-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Khách hàng</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <h1>Chi tiết khách hàng</h1>
+        <p>Hồ sơ đầy đủ của khách hàng @Model.CustomerCode.</p>
+    </div>
+    <div class="customers-heading-actions">
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Chỉnh sửa
+        </a>
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post"
+              asp-antiforgery="true"
+              class="d-inline js-delete-customer"
+              data-customer="@Model.Name">
+            <button class="btn btn-outline-danger" type="submit">
+                <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="customers-details-grid">
+    <section class="customers-profile-card">
+        <span class="customers-profile-avatar" aria-hidden="true">@initials</span>
+        <span class="customers-status-badge @Model.StatusCssClass">@Model.StatusDisplayName</span>
+        <h2>@Model.Name</h2>
+        <p>@Model.CustomerCode</p>
+        <span class="customers-type-badge">
+            <i class="bi bi-tag" aria-hidden="true"></i>
+            @Model.CustomerType
+        </span>
+    </section>
+
+    <section class="customers-details-card">
+        <div class="customers-details-heading">
+            <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span>
+            <div><h2>Thông tin liên hệ</h2><p>Đầu mối trao đổi với khách hàng.</p></div>
+        </div>
+        <dl class="customers-details-list">
+            <div><dt>Người liên hệ</dt><dd>@Model.ContactPerson</dd></div>
+            <div><dt>Điện thoại</dt><dd><a href="tel:@Model.PhoneNumber">@Model.PhoneNumber</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:@Model.Email">@Model.Email</a></dd></div>
+            <div class="customers-details-wide"><dt>Địa chỉ</dt><dd>@Model.Address</dd></div>
+        </dl>
+    </section>
+
+    <section class="customers-details-card customers-system-card">
+        <div class="customers-details-heading">
+            <span><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div><h2>Thông tin hệ thống</h2><p>Lịch sử tạo và cập nhật hồ sơ.</p></div>
+        </div>
+        <dl class="customers-details-list">
+            <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+            <div><dt>Người tạo</dt><dd>@(Model.CreatedBy ?? "Hệ thống")</dd></div>
+            <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+            <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+</div>
+
+<div class="customers-details-footer">
+    <a class="btn btn-light" asp-action="Index">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách
+    </a>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/customers.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/customers.js" asp-append-version="true"></script>
+}

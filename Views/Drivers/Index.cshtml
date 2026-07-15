@@ -1,0 +1,469 @@
+@model DriverIndexViewModel
+
+@{
+    ViewData["Title"] = "Quản lý tài xế";
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc"
+                ? "bi-arrow-up"
+                : "bi-arrow-down";
+
+    string? AriaSort(string column) =>
+        Model.SortBy != column
+            ? null
+            : Model.SortDirection == "asc" ? "ascending" : "descending";
+
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    var successMessage = TempData["DriverSuccessMessage"]?.ToString();
+    var errorMessage = TempData["DriverErrorMessage"]?.ToString();
+}
+
+<div class="drivers-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb drivers-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Tài xế</li>
+            </ol>
+        </nav>
+        <h1>Quản lý tài xế</h1>
+        <p>Quản lý hồ sơ, giấy phép lái xe và trạng thái làm việc của đội ngũ tài xế.</p>
+    </div>
+    <a class="btn btn-primary drivers-primary-button" asp-action="Create">
+        <i class="bi bi-person-plus" aria-hidden="true"></i>
+        Thêm tài xế
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div id="driverFlashMessage"
+         class="alert alert-success d-flex align-items-center"
+         role="alert"
+         data-type="success"
+         data-message="@successMessage">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span>@successMessage</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="driverFlashMessage"
+         class="alert alert-danger d-flex align-items-center"
+         role="alert"
+         data-type="error"
+         data-message="@errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+<section class="drivers-filter-card" aria-label="Tìm kiếm và lọc tài xế">
+    <form asp-action="Index" method="get" class="drivers-filter-form" id="driverFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+
+        <div class="drivers-filter-field drivers-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="drivers-input-icon-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Nhập mã, họ tên hoặc số điện thoại..."
+                       autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="drivers-filter-field">
+            <label asp-for="Status">Trạng thái</label>
+            <select asp-for="Status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+        </div>
+
+        <div class="drivers-filter-field">
+            <label asp-for="LicenseClass">Hạng GPLX</label>
+            <select asp-for="LicenseClass" class="form-select">
+                <option value="">Tất cả hạng GPLX</option>
+                @foreach (var licenseClass in Model.LicenseClasses)
+                {
+                    <option value="@licenseClass">@licenseClass</option>
+                }
+            </select>
+        </div>
+
+        <div class="drivers-filter-field drivers-filter-page-size">
+            <label asp-for="PageSize">Hiển thị</label>
+            <select asp-for="PageSize" class="form-select" id="driverPageSize">
+                <option value="10">10 dòng</option>
+                <option value="20">20 dòng</option>
+                <option value="50">50 dòng</option>
+            </select>
+        </div>
+
+        <div class="drivers-filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel" aria-hidden="true"></i>
+                Áp dụng
+            </button>
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                Đặt lại
+            </a>
+        </div>
+    </form>
+</section>
+
+<section class="drivers-table-card" aria-label="Danh sách tài xế">
+    <div class="drivers-table-heading">
+        <div>
+            <h2>Danh sách tài xế</h2>
+            <p>Tìm thấy <strong>@Model.TotalItems</strong> tài xế phù hợp.</p>
+        </div>
+        <span class="drivers-table-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table drivers-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@AriaSort("driverCode")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-licenseClass="@Model.LicenseClass"
+                               asp-route-sortBy="driverCode"
+                               asp-route-sortDirection="@NextSortDirection("driverCode")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Mã <i class="bi @SortIcon("driverCode")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("fullName")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-licenseClass="@Model.LicenseClass"
+                               asp-route-sortBy="fullName"
+                               asp-route-sortDirection="@NextSortDirection("fullName")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Họ tên <i class="bi @SortIcon("fullName")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("phoneNumber")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-licenseClass="@Model.LicenseClass"
+                               asp-route-sortBy="phoneNumber"
+                               asp-route-sortDirection="@NextSortDirection("phoneNumber")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Điện thoại <i class="bi @SortIcon("phoneNumber")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("email")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-licenseClass="@Model.LicenseClass"
+                               asp-route-sortBy="email"
+                               asp-route-sortDirection="@NextSortDirection("email")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Email <i class="bi @SortIcon("email")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("drivingLicenseNumber")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-licenseClass="@Model.LicenseClass"
+                               asp-route-sortBy="drivingLicenseNumber"
+                               asp-route-sortDirection="@NextSortDirection("drivingLicenseNumber")"
+                               asp-route-pageSize="@Model.PageSize">
+                                GPLX <i class="bi @SortIcon("drivingLicenseNumber")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("licenseClass")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-licenseClass="@Model.LicenseClass"
+                               asp-route-sortBy="licenseClass"
+                               asp-route-sortDirection="@NextSortDirection("licenseClass")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Hạng GPLX <i class="bi @SortIcon("licenseClass")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("licenseExpiryDate")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-licenseClass="@Model.LicenseClass"
+                               asp-route-sortBy="licenseExpiryDate"
+                               asp-route-sortDirection="@NextSortDirection("licenseExpiryDate")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Hết hạn GPLX <i class="bi @SortIcon("licenseExpiryDate")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col">Phương tiện</th>
+                        <th scope="col" aria-sort="@AriaSort("status")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-licenseClass="@Model.LicenseClass"
+                               asp-route-sortBy="status"
+                               asp-route-sortDirection="@NextSortDirection("status")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Trạng thái <i class="bi @SortIcon("status")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Thao tác</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var driver in Model.Items)
+                    {
+                        var initials = string.Concat(
+                            driver.FullName
+                                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                .TakeLast(2)
+                                .Select(part => char.ToUpperInvariant(part[0])));
+
+                        <tr>
+                            <td><span class="drivers-code">@driver.DriverCode</span></td>
+                            <td>
+                                <div class="drivers-identity-cell">
+                                    <span class="drivers-list-avatar" aria-hidden="true">@initials</span>
+                                    <div>
+                                        <a class="drivers-name-link" asp-action="Details" asp-route-id="@driver.Id">@driver.FullName</a>
+                                        <small>Hồ sơ tài xế</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><a class="drivers-contact-link" href="tel:@driver.PhoneNumber">@driver.PhoneNumber</a></td>
+                            <td><a class="drivers-contact-link" href="mailto:@driver.Email">@driver.Email</a></td>
+                            <td><span class="drivers-license-number">@driver.DrivingLicenseNumber</span></td>
+                            <td>@driver.LicenseClass</td>
+                            <td>
+                                <span class="drivers-license-expiry @driver.LicenseExpiryCssClass">
+                                    <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                                    @driver.LicenseExpiryDate.ToString("dd/MM/yyyy")
+                                </span>
+                            </td>
+                            <td>
+                                <span class="drivers-unassigned">
+                                    <i class="bi bi-truck" aria-hidden="true"></i>
+                                    @driver.AssignedVehicleDisplayName
+                                </span>
+                            </td>
+                            <td><span class="drivers-status-badge @driver.StatusCssClass">@driver.StatusDisplayName</span></td>
+                            <td>
+                                <div class="drivers-table-actions">
+                                    <button class="drivers-action-button drivers-action-details"
+                                            type="button"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#driverQuickViewModal"
+                                            data-driver-name="@driver.FullName"
+                                            data-driver-code="@driver.DriverCode"
+                                            data-driver-phone="@driver.PhoneNumber"
+                                            data-driver-email="@driver.Email"
+                                            data-driver-license="@driver.DrivingLicenseNumber"
+                                            data-driver-license-class="@driver.LicenseClass"
+                                            data-driver-expiry="@driver.LicenseExpiryDate.ToString("dd/MM/yyyy")"
+                                            data-driver-vehicle="@driver.AssignedVehicleDisplayName"
+                                            data-driver-status="@driver.StatusDisplayName"
+                                            data-driver-status-class="@driver.StatusCssClass"
+                                            data-driver-details-url="@Url.Action("Details", new { id = driver.Id })"
+                                            title="Xem nhanh"
+                                            aria-label="Xem nhanh hồ sơ @driver.FullName">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </button>
+                                    <a class="drivers-action-button drivers-action-edit"
+                                       asp-action="Edit"
+                                       asp-route-id="@driver.Id"
+                                       title="Chỉnh sửa"
+                                       aria-label="Chỉnh sửa hồ sơ @driver.FullName">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <form asp-action="Delete"
+                                          asp-route-id="@driver.Id"
+                                          method="post"
+                                          asp-antiforgery="true"
+                                          class="d-inline js-delete-driver"
+                                          data-driver="@driver.FullName">
+                                        <button class="drivers-action-button drivers-action-delete"
+                                                type="submit"
+                                                title="Xóa"
+                                                aria-label="Xóa hồ sơ @driver.FullName">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="drivers-pagination">
+            <span>Hiển thị @Model.FirstItemNumber–@Model.LastItemNumber trong @Model.TotalItems kết quả</span>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang tài xế">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : null)">
+                            @if (Model.Page <= 1)
+                            {
+                                <span class="page-link" aria-disabled="true" aria-label="Không có trang trước">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </span>
+                            }
+                            else
+                            {
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-status="@Model.Status"
+                                   asp-route-licenseClass="@Model.LicenseClass"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-page="@(Model.Page - 1)"
+                                   aria-label="Trang trước">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </li>
+
+                        @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : null)">
+                                @if (pageNumber == Model.Page)
+                                {
+                                    <span class="page-link" aria-current="page" aria-label="Trang @pageNumber, trang hiện tại">@pageNumber</span>
+                                }
+                                else
+                                {
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-searchTerm="@Model.SearchTerm"
+                                       asp-route-status="@Model.Status"
+                                       asp-route-licenseClass="@Model.LicenseClass"
+                                       asp-route-sortBy="@Model.SortBy"
+                                       asp-route-sortDirection="@Model.SortDirection"
+                                       asp-route-pageSize="@Model.PageSize"
+                                       asp-route-page="@pageNumber"
+                                       aria-label="Trang @pageNumber">@pageNumber</a>
+                                }
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)">
+                            @if (Model.Page >= Model.TotalPages)
+                            {
+                                <span class="page-link" aria-disabled="true" aria-label="Không có trang sau">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </span>
+                            }
+                            else
+                            {
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-status="@Model.Status"
+                                   asp-route-licenseClass="@Model.LicenseClass"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-page="@(Model.Page + 1)"
+                                   aria-label="Trang sau">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="drivers-empty-state">
+            <span><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+            <h2>Không tìm thấy tài xế</h2>
+            <p>Hãy thay đổi từ khóa, bộ lọc hoặc thêm hồ sơ tài xế mới.</p>
+            <a class="btn btn-primary" asp-action="Create">
+                <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm tài xế
+            </a>
+        </div>
+    }
+</section>
+
+<div class="modal fade drivers-quick-modal"
+     id="driverQuickViewModal"
+     tabindex="-1"
+     aria-labelledby="driverQuickViewModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="driverQuickViewModalLabel">Thông tin nhanh tài xế</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="drivers-quick-profile">
+                    <span class="drivers-quick-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
+                    <div>
+                        <h3 data-quick-name>Tài xế</h3>
+                        <p data-quick-code>—</p>
+                    </div>
+                </div>
+                <div class="drivers-quick-grid">
+                    <div class="drivers-quick-field"><span>Điện thoại</span><strong data-quick-phone>—</strong></div>
+                    <div class="drivers-quick-field"><span>Email</span><strong data-quick-email>—</strong></div>
+                    <div class="drivers-quick-field"><span>Số GPLX</span><strong data-quick-license>—</strong></div>
+                    <div class="drivers-quick-field"><span>Hạng GPLX</span><strong data-quick-license-class>—</strong></div>
+                    <div class="drivers-quick-field"><span>Hết hạn GPLX</span><strong data-quick-expiry>—</strong></div>
+                    <div class="drivers-quick-field"><span>Phương tiện</span><strong data-quick-vehicle>—</strong></div>
+                </div>
+                <div class="drivers-quick-status-row">
+                    <span class="text-secondary small">Trạng thái hiện tại</span>
+                    <span class="drivers-status-badge status-secondary" data-quick-status-badge>
+                        <span data-quick-status>Chưa cập nhật</span>
+                    </span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                <a class="btn btn-primary" href="#" data-quick-details-link>
+                    <i class="bi bi-file-earmark-person" aria-hidden="true"></i>
+                    Xem hồ sơ đầy đủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/drivers.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/drivers.js" asp-append-version="true"></script>
+}

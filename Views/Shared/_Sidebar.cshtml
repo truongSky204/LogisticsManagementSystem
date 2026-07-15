@@ -51,14 +51,28 @@
             <i class="bi bi-truck" aria-hidden="true"></i>
             <span>Phương tiện</span>
         </a>
-        <span class="sidebar-link is-disabled" aria-disabled="true">
-            <i class="bi bi-person-vcard" aria-hidden="true"></i>
-            <span>Tài xế</span>
-        </span>
-        <span class="sidebar-link is-disabled" aria-disabled="true">
-            <i class="bi bi-people" aria-hidden="true"></i>
-            <span>Khách hàng</span>
-        </span>
+        @if (User.IsInRole(ApplicationRoles.Admin) ||
+             User.IsInRole(ApplicationRoles.Dispatcher))
+        {
+            <a class="@LinkClass("Drivers")"
+               asp-controller="Drivers"
+               asp-action="Index"
+               aria-current="@AriaCurrent("Drivers")">
+                <i class="bi bi-person-vcard" aria-hidden="true"></i>
+                <span>Tài xế</span>
+            </a>
+        }
+        @if (User.IsInRole(ApplicationRoles.Admin) ||
+             User.IsInRole(ApplicationRoles.Dispatcher))
+        {
+            <a class="@LinkClass("Customers")"
+               asp-controller="Customers"
+               asp-action="Index"
+               aria-current="@AriaCurrent("Customers")">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <span>Khách hàng</span>
+            </a>
+        }
         <span class="sidebar-link is-disabled" aria-disabled="true">
             <i class="bi bi-tools" aria-hidden="true"></i>
             <span>Bảo trì</span>

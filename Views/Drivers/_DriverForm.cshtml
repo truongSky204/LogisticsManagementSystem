@@ -1,0 +1,156 @@
+@model DriverFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger drivers-validation-summary" role="alert"></div>
+
+<div class="drivers-form-section">
+    <div class="drivers-section-heading">
+        <span><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+        <div>
+            <h2>Thông tin cá nhân</h2>
+            <p>Thông tin nhận diện cơ bản của tài xế.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="DriverCode" class="form-label drivers-required-label"></label>
+            <input asp-for="DriverCode"
+                   class="form-control text-uppercase js-driver-code"
+                   placeholder="VD: TX-0001"
+                   autocomplete="off" />
+            <span asp-validation-for="DriverCode" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="FullName" class="form-label drivers-required-label"></label>
+            <input asp-for="FullName"
+                   class="form-control js-trim-driver-input"
+                   placeholder="Nhập họ và tên đầy đủ"
+                   autocomplete="name" />
+            <span asp-validation-for="FullName" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DateOfBirth" class="form-label drivers-required-label"></label>
+            <input asp-for="DateOfBirth" class="form-control" type="date" />
+            <span asp-validation-for="DateOfBirth" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Gender" class="form-label drivers-required-label"></label>
+            <select asp-for="Gender" class="form-select">
+                <option value="">-- Chọn giới tính --</option>
+                @foreach (var gender in Model.GenderOptions)
+                {
+                    <option value="@gender.Value">@gender.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="Gender" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CitizenIdentificationNumber" class="form-label drivers-required-label"></label>
+            <input asp-for="CitizenIdentificationNumber"
+                   class="form-control js-trim-driver-input"
+                   inputmode="numeric"
+                   placeholder="Nhập số CCCD"
+                   autocomplete="off" />
+            <span asp-validation-for="CitizenIdentificationNumber" class="text-danger drivers-field-validation"></span>
+        </div>
+    </div>
+</div>
+
+<div class="drivers-form-section">
+    <div class="drivers-section-heading">
+        <span><i class="bi bi-telephone" aria-hidden="true"></i></span>
+        <div>
+            <h2>Thông tin liên hệ</h2>
+            <p>Thông tin dùng để liên lạc và điều phối công việc.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="PhoneNumber" class="form-label drivers-required-label"></label>
+            <input asp-for="PhoneNumber"
+                   class="form-control js-trim-driver-input"
+                   type="tel"
+                   placeholder="VD: 0912345678"
+                   autocomplete="tel" />
+            <span asp-validation-for="PhoneNumber" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label drivers-required-label"></label>
+            <input asp-for="Email"
+                   class="form-control js-trim-driver-input"
+                   type="email"
+                   placeholder="VD: taixe@example.com"
+                   autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Address" class="form-label drivers-required-label"></label>
+            <textarea asp-for="Address"
+                      class="form-control js-trim-driver-input"
+                      rows="3"
+                      placeholder="Nhập địa chỉ liên hệ"></textarea>
+            <span asp-validation-for="Address" class="text-danger drivers-field-validation"></span>
+        </div>
+    </div>
+</div>
+
+<div class="drivers-form-section">
+    <div class="drivers-section-heading">
+        <span><i class="bi bi-credit-card-2-front" aria-hidden="true"></i></span>
+        <div>
+            <h2>Giấy phép lái xe và trạng thái</h2>
+            <p>Thông tin GPLX phải còn hiệu lực trước khi phân công chuyến.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="DrivingLicenseNumber" class="form-label drivers-required-label"></label>
+            <input asp-for="DrivingLicenseNumber"
+                   class="form-control text-uppercase js-driving-license"
+                   placeholder="Nhập số giấy phép lái xe"
+                   autocomplete="off" />
+            <div class="drivers-form-hint">Số GPLX không được trùng với hồ sơ khác.</div>
+            <span asp-validation-for="DrivingLicenseNumber" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="LicenseClass" class="form-label drivers-required-label"></label>
+            <input asp-for="LicenseClass"
+                   class="form-control text-uppercase js-trim-driver-input"
+                   list="driverLicenseClassSuggestions"
+                   placeholder="VD: C, D, FC"
+                   autocomplete="off" />
+            @if (Model.LicenseClassSuggestions.Count > 0)
+            {
+                <datalist id="driverLicenseClassSuggestions">
+                    @foreach (var licenseClass in Model.LicenseClassSuggestions)
+                    {
+                        <option value="@licenseClass"></option>
+                    }
+                </datalist>
+            }
+            <span asp-validation-for="LicenseClass" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Status" class="form-label drivers-required-label"></label>
+            <select asp-for="Status" class="form-select">
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="Status" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="LicenseIssueDate" class="form-label drivers-required-label"></label>
+            <input asp-for="LicenseIssueDate" class="form-control" type="date" />
+            <span asp-validation-for="LicenseIssueDate" class="text-danger drivers-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="LicenseExpiryDate" class="form-label drivers-required-label"></label>
+            <input asp-for="LicenseExpiryDate" class="form-control" type="date" />
+            <span asp-validation-for="LicenseExpiryDate" class="text-danger drivers-field-validation"></span>
+        </div>
+    </div>
+</div>

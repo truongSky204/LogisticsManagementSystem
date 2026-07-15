@@ -1,0 +1,378 @@
+@model CustomerIndexViewModel
+
+@{
+    ViewData["Title"] = "Quản lý khách hàng";
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc"
+                ? "bi-arrow-up"
+                : "bi-arrow-down";
+
+    string? AriaSort(string column) =>
+        Model.SortBy != column
+            ? null
+            : Model.SortDirection == "asc" ? "ascending" : "descending";
+
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    var successMessage = TempData["CustomerSuccessMessage"]?.ToString();
+    var errorMessage = TempData["CustomerErrorMessage"]?.ToString();
+}
+
+<div class="customers-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb customers-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Khách hàng</li>
+            </ol>
+        </nav>
+        <h1>Quản lý khách hàng</h1>
+        <p>Quản lý thông tin liên hệ và phân loại khách hàng sử dụng dịch vụ.</p>
+    </div>
+    <a class="btn btn-primary customers-primary-button" asp-action="Create">
+        <i class="bi bi-person-plus" aria-hidden="true"></i>
+        Thêm khách hàng
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div id="customerFlashMessage"
+         class="alert alert-success d-flex align-items-center"
+         role="alert"
+         data-type="success"
+         data-message="@successMessage">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span>@successMessage</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="customerFlashMessage"
+         class="alert alert-danger d-flex align-items-center"
+         role="alert"
+         data-type="error"
+         data-message="@errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+<section class="customers-filter-card" aria-label="Tìm kiếm và lọc khách hàng">
+    <form asp-action="Index" method="get" class="customers-filter-form" id="customerFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+
+        <div class="customers-filter-field customers-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="customers-input-icon-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Nhập tên hoặc mã khách hàng..."
+                       autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="customers-filter-field">
+            <label asp-for="CustomerType">Loại khách hàng</label>
+            <select asp-for="CustomerType" class="form-select">
+                <option value="">Tất cả loại khách hàng</option>
+                @foreach (var customerType in Model.CustomerTypes)
+                {
+                    <option value="@customerType">@customerType</option>
+                }
+            </select>
+        </div>
+
+        <div class="customers-filter-field customers-filter-page-size">
+            <label asp-for="PageSize">Hiển thị</label>
+            <select asp-for="PageSize" class="form-select" id="customerPageSize">
+                <option value="10">10 dòng</option>
+                <option value="20">20 dòng</option>
+                <option value="50">50 dòng</option>
+            </select>
+        </div>
+
+        <div class="customers-filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel" aria-hidden="true"></i>
+                Áp dụng
+            </button>
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                Đặt lại
+            </a>
+        </div>
+    </form>
+</section>
+
+<section class="customers-table-card" aria-label="Danh sách khách hàng">
+    <div class="customers-table-heading">
+        <div>
+            <h2>Danh sách khách hàng</h2>
+            <p>Tìm thấy <strong>@Model.TotalItems</strong> khách hàng phù hợp.</p>
+        </div>
+        <span class="customers-table-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table customers-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@AriaSort("customerCode")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-customerType="@Model.CustomerType"
+                               asp-route-sortBy="customerCode"
+                               asp-route-sortDirection="@NextSortDirection("customerCode")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Mã <i class="bi @SortIcon("customerCode")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("name")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-customerType="@Model.CustomerType"
+                               asp-route-sortBy="name"
+                               asp-route-sortDirection="@NextSortDirection("name")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Tên <i class="bi @SortIcon("name")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("contactPerson")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-customerType="@Model.CustomerType"
+                               asp-route-sortBy="contactPerson"
+                               asp-route-sortDirection="@NextSortDirection("contactPerson")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Người liên hệ <i class="bi @SortIcon("contactPerson")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("phoneNumber")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-customerType="@Model.CustomerType"
+                               asp-route-sortBy="phoneNumber"
+                               asp-route-sortDirection="@NextSortDirection("phoneNumber")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Điện thoại <i class="bi @SortIcon("phoneNumber")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("email")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-customerType="@Model.CustomerType"
+                               asp-route-sortBy="email"
+                               asp-route-sortDirection="@NextSortDirection("email")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Email <i class="bi @SortIcon("email")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("address")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-customerType="@Model.CustomerType"
+                               asp-route-sortBy="address"
+                               asp-route-sortDirection="@NextSortDirection("address")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Địa chỉ <i class="bi @SortIcon("address")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("customerType")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-customerType="@Model.CustomerType"
+                               asp-route-sortBy="customerType"
+                               asp-route-sortDirection="@NextSortDirection("customerType")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Loại <i class="bi @SortIcon("customerType")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("status")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-customerType="@Model.CustomerType"
+                               asp-route-sortBy="status"
+                               asp-route-sortDirection="@NextSortDirection("status")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Trạng thái <i class="bi @SortIcon("status")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Thao tác</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model.Items)
+                    {
+                        var initials = string.Concat(
+                            customer.Name
+                                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                .Take(2)
+                                .Select(part => char.ToUpperInvariant(part[0])));
+
+                        <tr>
+                            <td><span class="customers-code">@customer.CustomerCode</span></td>
+                            <td>
+                                <div class="customers-identity-cell">
+                                    <span class="customers-list-avatar" aria-hidden="true">@initials</span>
+                                    <a class="customers-name-link"
+                                       asp-action="Details"
+                                       asp-route-id="@customer.Id">@customer.Name</a>
+                                </div>
+                            </td>
+                            <td>@customer.ContactPerson</td>
+                            <td><a class="customers-contact-link" href="tel:@customer.PhoneNumber">@customer.PhoneNumber</a></td>
+                            <td><a class="customers-contact-link" href="mailto:@customer.Email">@customer.Email</a></td>
+                            <td>
+                                <span class="customers-address" title="@customer.Address">@customer.Address</span>
+                            </td>
+                            <td><span class="customers-type-badge">@customer.CustomerType</span></td>
+                            <td><span class="customers-status-badge @customer.StatusCssClass">@customer.StatusDisplayName</span></td>
+                            <td>
+                                <div class="customers-table-actions">
+                                    <a class="customers-action-button customers-action-details"
+                                       asp-action="Details"
+                                       asp-route-id="@customer.Id"
+                                       title="Chi tiết"
+                                       aria-label="Xem chi tiết khách hàng @customer.Name">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="customers-action-button customers-action-edit"
+                                       asp-action="Edit"
+                                       asp-route-id="@customer.Id"
+                                       title="Chỉnh sửa"
+                                       aria-label="Chỉnh sửa khách hàng @customer.Name">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <form asp-action="Delete"
+                                          asp-route-id="@customer.Id"
+                                          method="post"
+                                          asp-antiforgery="true"
+                                          class="d-inline js-delete-customer"
+                                          data-customer="@customer.Name">
+                                        <button class="customers-action-button customers-action-delete"
+                                                type="submit"
+                                                title="Xóa"
+                                                aria-label="Xóa khách hàng @customer.Name">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="customers-pagination">
+            <span>Hiển thị @Model.FirstItemNumber–@Model.LastItemNumber trong @Model.TotalItems kết quả</span>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang khách hàng">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : null)">
+                            @if (Model.Page <= 1)
+                            {
+                                <span class="page-link" aria-disabled="true" aria-label="Không có trang trước">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </span>
+                            }
+                            else
+                            {
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-customerType="@Model.CustomerType"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-page="@(Model.Page - 1)"
+                                   aria-label="Trang trước">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </li>
+
+                        @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : null)">
+                                @if (pageNumber == Model.Page)
+                                {
+                                    <span class="page-link" aria-current="page">@pageNumber</span>
+                                }
+                                else
+                                {
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-searchTerm="@Model.SearchTerm"
+                                       asp-route-customerType="@Model.CustomerType"
+                                       asp-route-sortBy="@Model.SortBy"
+                                       asp-route-sortDirection="@Model.SortDirection"
+                                       asp-route-pageSize="@Model.PageSize"
+                                       asp-route-page="@pageNumber">@pageNumber</a>
+                                }
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)">
+                            @if (Model.Page >= Model.TotalPages)
+                            {
+                                <span class="page-link" aria-disabled="true" aria-label="Không có trang sau">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </span>
+                            }
+                            else
+                            {
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-customerType="@Model.CustomerType"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-page="@(Model.Page + 1)"
+                                   aria-label="Trang sau">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="customers-empty-state">
+            <span><i class="bi bi-people" aria-hidden="true"></i></span>
+            <h2>Không tìm thấy khách hàng</h2>
+            <p>Hãy thay đổi từ khóa, bộ lọc hoặc thêm hồ sơ khách hàng mới.</p>
+            <a class="btn btn-primary" asp-action="Create">
+                <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm khách hàng
+            </a>
+        </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/customers.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/customers.js" asp-append-version="true"></script>
+}

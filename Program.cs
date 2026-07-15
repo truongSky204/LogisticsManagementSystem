@@ -9,9 +9,13 @@ using TransportLogisticsManagement.Data.Identity;
 using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Identity;
 using TransportLogisticsManagement.Repositories.AuditLogs;
+using TransportLogisticsManagement.Repositories.Customers;
+using TransportLogisticsManagement.Repositories.Drivers;
 using TransportLogisticsManagement.Repositories.Users;
 using TransportLogisticsManagement.Repositories.Vehicles;
 using TransportLogisticsManagement.Services.Dashboard;
+using TransportLogisticsManagement.Services.Customers;
+using TransportLogisticsManagement.Services.Drivers;
 using TransportLogisticsManagement.Services.Users;
 using TransportLogisticsManagement.Services.Vehicles;
 
@@ -69,6 +73,14 @@ builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
+    options.AddPolicy(AuthorizationPolicies.ManageCustomers,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Dispatcher));
+    options.AddPolicy(AuthorizationPolicies.ManageDrivers,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Dispatcher));
     options.AddPolicy(AuthorizationPolicies.ManageUsers,
         policy => policy.RequireRole(ApplicationRoles.Admin));
 });
@@ -97,6 +109,10 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddSingleton<IDashboardService, MockDashboardService>();
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IDriverRepository, DriverRepository>();
+builder.Services.AddScoped<IDriverService, DriverService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IUserService, UserService>();

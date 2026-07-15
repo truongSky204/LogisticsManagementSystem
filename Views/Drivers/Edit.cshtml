@@ -1,0 +1,47 @@
+@model DriverFormViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa tài xế";
+}
+
+<div class="drivers-page-heading drivers-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb drivers-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Tài xế</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+            </ol>
+        </nav>
+        <h1>Chỉnh sửa tài xế</h1>
+        <p>Cập nhật thông tin hồ sơ <strong>@Model.DriverCode</strong>.</p>
+    </div>
+</div>
+
+<form asp-action="Edit"
+      asp-route-id="@Model.Id"
+      method="post"
+      asp-antiforgery="true"
+      class="drivers-form-card"
+      novalidate>
+    <input asp-for="Id" type="hidden" />
+    <partial name="_DriverForm" model="Model" />
+
+    <div class="drivers-form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu thay đổi
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/drivers.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/drivers.js" asp-append-version="true"></script>
+}

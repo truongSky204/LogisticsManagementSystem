@@ -1,0 +1,109 @@
+@model CustomerFormViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="alert alert-danger customers-validation-summary"
+     role="alert"></div>
+
+<section class="customers-form-section">
+    <div class="customers-section-heading">
+        <span><i class="bi bi-building" aria-hidden="true"></i></span>
+        <div>
+            <h2>Thông tin khách hàng</h2>
+            <p>Thông tin nhận diện và phân loại khách hàng.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="CustomerCode" class="form-label customers-required-label"></label>
+            <input asp-for="CustomerCode"
+                   class="form-control text-uppercase js-customer-code"
+                   placeholder="VD: KH-0001"
+                   autocomplete="off" />
+            <span asp-validation-for="CustomerCode" class="text-danger customers-field-validation"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Name" class="form-label customers-required-label"></label>
+            <input asp-for="Name"
+                   class="form-control js-trim-customer-input"
+                   placeholder="Nhập tên cá nhân hoặc doanh nghiệp"
+                   autocomplete="organization" />
+            <span asp-validation-for="Name" class="text-danger customers-field-validation"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="CustomerType" class="form-label customers-required-label"></label>
+            <input asp-for="CustomerType"
+                   class="form-control js-trim-customer-input"
+                   list="customerTypeSuggestions"
+                   placeholder="VD: Doanh nghiệp, Cá nhân"
+                   autocomplete="off" />
+            @if (Model.CustomerTypeSuggestions.Count > 0)
+            {
+                <datalist id="customerTypeSuggestions">
+                    @foreach (var customerType in Model.CustomerTypeSuggestions)
+                    {
+                        <option value="@customerType"></option>
+                    }
+                </datalist>
+            }
+            <span asp-validation-for="CustomerType" class="text-danger customers-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label customers-required-label"></label>
+            <select asp-for="Status" class="form-select">
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="Status" class="text-danger customers-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="customers-form-section">
+    <div class="customers-section-heading">
+        <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span>
+        <div>
+            <h2>Thông tin liên hệ</h2>
+            <p>Thông tin phục vụ trao đổi và điều phối đơn vận chuyển.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="ContactPerson" class="form-label customers-required-label"></label>
+            <input asp-for="ContactPerson"
+                   class="form-control js-trim-customer-input"
+                   placeholder="Nhập họ tên người liên hệ"
+                   autocomplete="name" />
+            <span asp-validation-for="ContactPerson" class="text-danger customers-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="PhoneNumber" class="form-label customers-required-label"></label>
+            <input asp-for="PhoneNumber"
+                   class="form-control js-trim-customer-input"
+                   type="tel"
+                   placeholder="VD: 0912345678"
+                   autocomplete="tel" />
+            <span asp-validation-for="PhoneNumber" class="text-danger customers-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label customers-required-label"></label>
+            <input asp-for="Email"
+                   class="form-control js-trim-customer-input"
+                   type="email"
+                   placeholder="VD: lienhe@example.com"
+                   autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger customers-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Address" class="form-label customers-required-label"></label>
+            <textarea asp-for="Address"
+                      class="form-control js-trim-customer-input"
+                      rows="3"
+                      placeholder="Nhập địa chỉ giao dịch"></textarea>
+            <span asp-validation-for="Address" class="text-danger customers-field-validation"></span>
+        </div>
+    </div>
+</section>

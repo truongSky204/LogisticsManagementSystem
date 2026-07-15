@@ -1,0 +1,127 @@
+@model DriverDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết tài xế";
+    var vietnamOffset = TimeSpan.FromHours(7);
+    var initials = string.Concat(
+        Model.FullName
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .TakeLast(2)
+            .Select(part => char.ToUpperInvariant(part[0])));
+}
+
+<div class="drivers-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb drivers-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Tài xế</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <h1>Chi tiết tài xế</h1>
+        <p>Hồ sơ đầy đủ của tài xế @Model.DriverCode.</p>
+    </div>
+    <div class="drivers-heading-actions">
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Chỉnh sửa
+        </a>
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post"
+              asp-antiforgery="true"
+              class="d-inline js-delete-driver"
+              data-driver="@Model.FullName">
+            <button class="btn btn-outline-danger" type="submit">
+                <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="drivers-details-grid">
+    <section class="drivers-profile-card">
+        <span class="drivers-profile-avatar" aria-hidden="true">@initials</span>
+        <span class="drivers-status-badge @Model.StatusCssClass">@Model.StatusDisplayName</span>
+        <h2>@Model.FullName</h2>
+        <p>@Model.DriverCode</p>
+        <span class="drivers-profile-license">
+            <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
+            GPLX @Model.LicenseClass
+        </span>
+    </section>
+
+    <section class="drivers-details-card">
+        <div class="drivers-details-heading">
+            <span><i class="bi bi-person" aria-hidden="true"></i></span>
+            <div><h2>Thông tin cá nhân</h2><p>Thông tin nhận diện tài xế.</p></div>
+        </div>
+        <dl class="drivers-details-list">
+            <div><dt>Ngày sinh</dt><dd>@Model.DateOfBirth.ToString("dd/MM/yyyy")</dd></div>
+            <div><dt>Giới tính</dt><dd>@Model.GenderDisplayName</dd></div>
+            <div><dt>Số CCCD</dt><dd>@Model.CitizenIdentificationNumber</dd></div>
+            <div><dt>Phương tiện</dt><dd>@Model.AssignedVehicleDisplayName</dd></div>
+        </dl>
+    </section>
+
+    <section class="drivers-details-card">
+        <div class="drivers-details-heading">
+            <span><i class="bi bi-telephone" aria-hidden="true"></i></span>
+            <div><h2>Thông tin liên hệ</h2><p>Kênh liên lạc và địa chỉ.</p></div>
+        </div>
+        <dl class="drivers-details-list">
+            <div><dt>Điện thoại</dt><dd><a href="tel:@Model.PhoneNumber">@Model.PhoneNumber</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:@Model.Email">@Model.Email</a></dd></div>
+            <div class="drivers-details-wide"><dt>Địa chỉ</dt><dd class="drivers-address">@Model.Address</dd></div>
+        </dl>
+    </section>
+
+    <section class="drivers-details-card drivers-details-wide">
+        <div class="drivers-details-heading">
+            <span><i class="bi bi-credit-card-2-front" aria-hidden="true"></i></span>
+            <div><h2>Giấy phép lái xe</h2><p>Thông tin hiệu lực và hạng giấy phép.</p></div>
+        </div>
+        <dl class="drivers-details-list">
+            <div><dt>Số GPLX</dt><dd><span class="drivers-license-number">@Model.DrivingLicenseNumber</span></dd></div>
+            <div><dt>Hạng GPLX</dt><dd>@Model.LicenseClass</dd></div>
+            <div><dt>Ngày cấp</dt><dd>@Model.LicenseIssueDate.ToString("dd/MM/yyyy")</dd></div>
+            <div>
+                <dt>Ngày hết hạn</dt>
+                <dd>
+                    <span class="drivers-license-expiry @Model.LicenseExpiryCssClass">
+                        <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                        @Model.LicenseExpiryDate.ToString("dd/MM/yyyy")
+                    </span>
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="drivers-details-card drivers-details-wide">
+        <div class="drivers-details-heading">
+            <span><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div><h2>Thông tin hệ thống</h2><p>Lịch sử tạo và cập nhật hồ sơ.</p></div>
+        </div>
+        <dl class="drivers-details-list">
+            <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+            <div><dt>Người tạo</dt><dd>@(Model.CreatedBy ?? "Hệ thống")</dd></div>
+            <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+            <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+</div>
+
+<div class="drivers-details-footer">
+    <a class="btn btn-light" asp-action="Index">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách
+    </a>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/drivers.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/drivers.js" asp-append-version="true"></script>
+}
