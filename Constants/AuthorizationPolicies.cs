@@ -8,6 +8,7 @@ public static class AuthorizationPolicies
     public const string ManageFuel = "ManageFuel";
     public const string ManageMaintenance = "ManageMaintenance";
     public const string ManagePayments = "ManagePayments";
+    public const string ViewReports = "ViewReports";
     public const string ManageRoutes = "ManageRoutes";
     public const string ManageTransportOrders = "ManageTransportOrders";
     public const string ManageTrips = "ManageTrips";

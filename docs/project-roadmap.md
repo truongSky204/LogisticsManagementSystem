@@ -14,4 +14,4 @@
 - [x] Expenses
 - [x] Payments
 - [ ] Users
-- [ ] Reports
+- [x] Reports

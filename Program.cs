@@ -15,6 +15,7 @@ using TransportLogisticsManagement.Repositories.Expenses;
 using TransportLogisticsManagement.Repositories.Fuel;
 using TransportLogisticsManagement.Repositories.Maintenance;
 using TransportLogisticsManagement.Repositories.Payments;
+using TransportLogisticsManagement.Repositories.Reports;
 using TransportLogisticsManagement.Repositories.Routes;
 using TransportLogisticsManagement.Repositories.TransportOrders;
 using TransportLogisticsManagement.Repositories.Trips;
@@ -28,6 +29,7 @@ using TransportLogisticsManagement.Services.Expenses;
 using TransportLogisticsManagement.Services.Fuel;
 using TransportLogisticsManagement.Services.Maintenance;
 using TransportLogisticsManagement.Services.Payments;
+using TransportLogisticsManagement.Services.Reports;
 using TransportLogisticsManagement.Services.Routes;
 using TransportLogisticsManagement.Services.TransportOrders;
 using TransportLogisticsManagement.Services.Trips;
@@ -113,6 +115,10 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
             ApplicationRoles.Accountant));
+    options.AddPolicy(AuthorizationPolicies.ViewReports,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Accountant));
     options.AddPolicy(AuthorizationPolicies.ManageRoutes,
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
@@ -169,6 +175,8 @@ builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
 builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<ITransportRouteRepository, TransportRouteRepository>();
 builder.Services.AddScoped<ITransportRouteService, TransportRouteService>();
 builder.Services.AddScoped<ITransportOrderRepository, TransportOrderRepository>();

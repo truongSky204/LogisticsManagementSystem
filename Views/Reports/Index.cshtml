@@ -1,0 +1,174 @@
+@model ReportViewModel
+@using System.Globalization
+@using System.Text.Encodings.Web
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Báo cáo tổng hợp";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var vietnamOffset = TimeSpan.FromHours(7);
+    var errorMessage = TempData["ReportErrorMessage"]?.ToString();
+    var chartData = JsonSerializer.Serialize(
+        new
+        {
+            financial = Model.FinancialTrend,
+            expenses = Model.ExpenseBreakdown,
+            vehicles = Model.VehiclePerformance.Take(7).Select(item => new
+            {
+                label = $"{item.Code} · {item.Name}",
+                value = item.CompletedTripCount
+            }),
+            drivers = Model.DriverPerformance.Take(7).Select(item => new
+            {
+                label = $"{item.Code} · {item.Name}",
+                value = item.CompletedTripCount
+            }),
+            payments = Model.PaymentStatusBreakdown
+        },
+        new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
+}
+
+<div class="reports-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb reports-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Báo cáo</li>
+            </ol>
+        </nav>
+        <h1>Báo cáo tổng hợp</h1>
+        <p>Phân tích tài chính, hiệu suất vận hành và tình trạng công nợ.</p>
+    </div>
+    <div class="reports-export-actions">
+        <a class="btn btn-success"
+           asp-action="ExportExcel"
+           asp-route-dateFrom="@Model.DateFrom.ToString("yyyy-MM-dd")"
+           asp-route-dateTo="@Model.DateTo.ToString("yyyy-MM-dd")">
+            <i class="bi bi-file-earmark-excel"></i> Xuất Excel
+        </a>
+        <a class="btn btn-danger"
+           asp-action="ExportPdf"
+           asp-route-dateFrom="@Model.DateFrom.ToString("yyyy-MM-dd")"
+           asp-route-dateTo="@Model.DateTo.ToString("yyyy-MM-dd")">
+            <i class="bi bi-file-earmark-pdf"></i> Xuất PDF
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="reportFlashMessage" class="alert alert-danger" role="alert" data-message="@errorMessage">@errorMessage</div>
+}
+
+<section class="reports-filter-card" aria-label="Bộ lọc báo cáo">
+    <form asp-action="Index" method="get" id="reportFilterForm" class="reports-filter-form">
+        <div>
+            <label for="reportDateFrom" class="form-label">Từ ngày</label>
+            <input id="reportDateFrom" name="DateFrom" class="form-control" type="date" value="@Model.DateFrom.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label for="reportDateTo" class="form-label">Đến ngày</label>
+            <input id="reportDateTo" name="DateTo" class="form-control" type="date" value="@Model.DateTo.ToString("yyyy-MM-dd")" />
+        </div>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Xem báo cáo</button>
+        <a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i> 6 tháng gần nhất</a>
+        <span class="reports-generated-at"><i class="bi bi-clock"></i> Cập nhật @Model.GeneratedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</span>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.DateRangeError))
+    {
+        <p class="reports-filter-error"><i class="bi bi-exclamation-circle"></i> @Model.DateRangeError</p>
+    }
+</section>
+
+@if (string.IsNullOrWhiteSpace(Model.DateRangeError))
+{
+    <section class="reports-kpi-grid" aria-label="Chỉ số tổng quan">
+        <article class="reports-kpi-card is-revenue"><span><i class="bi bi-cash-coin"></i></span><div><small>Doanh thu</small><strong>@Model.TotalRevenue.ToString("N0", viCulture) ₫</strong><em>Khoản đã ghi nhận thanh toán</em></div></article>
+        <article class="reports-kpi-card is-cost"><span><i class="bi bi-receipt"></i></span><div><small>Chi phí vận hành</small><strong>@Model.TotalOperatingCost.ToString("N0", viCulture) ₫</strong><em>Chi phí, nhiên liệu và bảo trì</em></div></article>
+        <article class="reports-kpi-card @(Model.NetResult >= 0 ? "is-net-positive" : "is-net-negative")"><span><i class="bi bi-graph-up-arrow"></i></span><div><small>Kết quả thuần</small><strong>@Model.NetResult.ToString("N0", viCulture) ₫</strong><em>Doanh thu trừ chi phí</em></div></article>
+        <article class="reports-kpi-card is-trip"><span><i class="bi bi-signpost-split"></i></span><div><small>Chuyến hoàn thành</small><strong>@Model.CompletedTripCount</strong><em>Trong kỳ báo cáo</em></div></article>
+        <article class="reports-kpi-card is-driver"><span><i class="bi bi-person-check"></i></span><div><small>Tài xế có hiệu suất</small><strong>@Model.PerformingDriverCount</strong><em>Có ít nhất một chuyến hoàn thành</em></div></article>
+        <article class="reports-kpi-card is-debt"><span><i class="bi bi-exclamation-diamond"></i></span><div><small>Đơn còn công nợ</small><strong>@Model.OutstandingOrderCount</strong><em>Chưa hoặc mới thanh toán một phần</em></div></article>
+    </section>
+
+    @if (Model.HasData)
+    {
+        <section class="reports-chart-grid reports-chart-grid-primary" aria-label="Biểu đồ tài chính">
+            <article class="reports-card reports-chart-card reports-chart-wide">
+                <div class="reports-card-heading"><div><span>Tài chính</span><h2>Doanh thu và chi phí theo tháng</h2><p>Đơn vị hiển thị trên biểu đồ: triệu đồng.</p></div><i class="bi bi-graph-up"></i></div>
+                <div class="reports-chart-wrap reports-financial-chart"><canvas id="reportFinancialChart" aria-label="Biểu đồ doanh thu và chi phí"></canvas></div>
+            </article>
+            <article class="reports-card reports-chart-card">
+                <div class="reports-card-heading"><div><span>Chi phí</span><h2>Cơ cấu nguồn chi phí</h2><p>Các nguồn dữ liệu chi phí trong kỳ.</p></div><i class="bi bi-pie-chart"></i></div>
+                <div class="reports-chart-wrap reports-donut-chart"><canvas id="reportExpenseChart" aria-label="Biểu đồ cơ cấu chi phí"></canvas></div>
+                <div id="reportExpenseLegend" class="reports-chart-legend"></div>
+            </article>
+        </section>
+
+        <section class="reports-chart-grid reports-chart-grid-secondary" aria-label="Biểu đồ hiệu suất và công nợ">
+            <article class="reports-card reports-chart-card"><div class="reports-card-heading"><div><span>Đội xe</span><h2>Top phương tiện</h2><p>Xếp theo số chuyến hoàn thành.</p></div><i class="bi bi-truck"></i></div><div class="reports-chart-wrap reports-ranking-chart"><canvas id="reportVehicleChart" aria-label="Biểu đồ hiệu suất phương tiện"></canvas></div></article>
+            <article class="reports-card reports-chart-card"><div class="reports-card-heading"><div><span>Tài xế</span><h2>Top tài xế</h2><p>Xếp theo số chuyến hoàn thành.</p></div><i class="bi bi-person-vcard"></i></div><div class="reports-chart-wrap reports-ranking-chart"><canvas id="reportDriverChart" aria-label="Biểu đồ hiệu suất tài xế"></canvas></div></article>
+            <article class="reports-card reports-chart-card"><div class="reports-card-heading"><div><span>Công nợ</span><h2>Trạng thái thanh toán</h2><p>Phân loại đơn vận chuyển trong kỳ.</p></div><i class="bi bi-credit-card"></i></div><div class="reports-chart-wrap reports-donut-chart"><canvas id="reportPaymentChart" aria-label="Biểu đồ trạng thái thanh toán"></canvas></div><div id="reportPaymentLegend" class="reports-chart-legend"></div></article>
+        </section>
+
+        <section class="reports-table-grid" aria-label="Bảng hiệu suất">
+            <article class="reports-card reports-table-card">
+                <div class="reports-card-heading"><div><span>Chi tiết</span><h2>Hiệu suất phương tiện</h2><p>Tối đa 10 phương tiện dẫn đầu.</p></div><i class="bi bi-truck-front"></i></div>
+                <div class="table-responsive"><table class="table reports-table align-middle mb-0"><thead><tr><th>Phương tiện</th><th class="text-center">Chuyến</th><th class="text-center">Hoàn thành</th><th>Tỷ lệ</th><th class="text-end">Quãng đường</th></tr></thead><tbody>
+                @foreach (var item in Model.VehiclePerformance)
+                {
+                    <tr><td><strong>@item.Code</strong><small>@item.Name</small></td><td class="text-center">@item.TripCount</td><td class="text-center">@item.CompletedTripCount</td><td><span class="reports-progress"><i style="width: @item.CompletionRate.ToString("0.0", CultureInfo.InvariantCulture)%"></i></span><small>@item.CompletionRate.ToString("N1", viCulture)%</small></td><td class="text-end">@item.DistanceKilometers.ToString("N0", viCulture) km</td></tr>
+                }
+                </tbody></table></div>
+            </article>
+
+            <article class="reports-card reports-table-card">
+                <div class="reports-card-heading"><div><span>Chi tiết</span><h2>Hiệu suất tài xế</h2><p>Tối đa 10 tài xế dẫn đầu.</p></div><i class="bi bi-award"></i></div>
+                <div class="table-responsive"><table class="table reports-table align-middle mb-0"><thead><tr><th>Tài xế</th><th class="text-center">Chuyến</th><th class="text-center">Hoàn thành</th><th>Tỷ lệ</th><th class="text-end">Quãng đường</th></tr></thead><tbody>
+                @foreach (var item in Model.DriverPerformance)
+                {
+                    <tr><td><strong>@item.Code</strong><small>@item.Name</small></td><td class="text-center">@item.TripCount</td><td class="text-center">@item.CompletedTripCount</td><td><span class="reports-progress"><i style="width: @item.CompletionRate.ToString("0.0", CultureInfo.InvariantCulture)%"></i></span><small>@item.CompletionRate.ToString("N1", viCulture)%</small></td><td class="text-end">@item.DistanceKilometers.ToString("N0", viCulture) km</td></tr>
+                }
+                </tbody></table></div>
+            </article>
+        </section>
+
+        <section class="reports-card reports-debt-card" aria-label="Công nợ khách hàng">
+            <div class="reports-card-heading"><div><span>Đối soát</span><h2>Công nợ theo khách hàng</h2><p>Hiển thị theo số đơn; số tiền là khoản thanh toán đã ghi nhận cho các đơn còn công nợ.</p></div><i class="bi bi-people"></i></div>
+            @if (Model.CustomerDebts.Count > 0)
+            {
+                <div class="table-responsive"><table class="table reports-table align-middle mb-0"><thead><tr><th>Khách hàng</th><th class="text-center">Chưa thanh toán</th><th class="text-center">Thanh toán một phần</th><th class="text-center">Tổng đơn còn công nợ</th><th class="text-end">Đã ghi nhận</th></tr></thead><tbody>
+                @foreach (var debt in Model.CustomerDebts)
+                {
+                    <tr><td><strong>@debt.CustomerCode</strong><small>@debt.CustomerName</small></td><td class="text-center"><span class="reports-status-badge is-unpaid">@debt.UnpaidOrderCount</span></td><td class="text-center"><span class="reports-status-badge is-partial">@debt.PartiallyPaidOrderCount</span></td><td class="text-center"><strong>@debt.OutstandingOrderCount</strong></td><td class="text-end reports-money">@debt.RecordedPaymentAmount.ToString("N0", viCulture) ₫</td></tr>
+                }
+                </tbody></table></div>
+            }
+            else
+            {
+                <div class="reports-inline-empty"><i class="bi bi-check-circle"></i><span>Không có đơn còn công nợ trong kỳ báo cáo.</span></div>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="reports-card reports-empty-state"><i class="bi bi-bar-chart"></i><h2>Chưa có dữ liệu trong kỳ</h2><p>Hãy chọn khoảng thời gian khác hoặc bổ sung dữ liệu vận hành.</p></section>
+    }
+}
+
+<script id="reportChartData" type="application/json">@Html.Raw(chartData)</script>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/reports.js" asp-append-version="true"></script>
+}
