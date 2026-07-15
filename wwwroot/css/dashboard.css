@@ -333,6 +333,16 @@
   font-size: 0.68rem;
 }
 
+.chart-period-label {
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #536680;
+  background: #f1f5fa;
+  font-size: 0.65rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
 .chart-summary {
   display: flex;
   align-items: center;
@@ -694,6 +704,11 @@
   background: #f0f2f5;
 }
 
+.status-danger {
+  color: #b93e46;
+  background: #fff0f1;
+}
+
 .table-action {
   display: inline-flex;
   width: 28px;
@@ -704,6 +719,13 @@
   border-radius: 7px;
   color: #8792a4;
   background: #fff;
+  text-decoration: none;
+}
+
+.table-action:hover {
+  border-color: #b7c8e6;
+  color: #2458bd;
+  background: #f7faff;
 }
 
 .table-action:disabled {
@@ -920,6 +942,18 @@
   background: #fffaf0;
   font-size: 0.63rem;
   line-height: 1.45;
+}
+
+.alert-empty {
+  padding: 28px 10px;
+  color: #7d899b;
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.alert-empty i {
+  margin-right: 5px;
+  color: #24936d;
 }
 
 .alert-summary i {

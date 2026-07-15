@@ -52,9 +52,12 @@ Hiển thị:
 
 # Dữ liệu
 
-Hiện tại sử dụng Mock Data.
+Sử dụng dữ liệu thật từ SQL Server thông qua Entity Framework Core.
 
-Không kết nối Database.
+- Doanh thu lấy từ các khoản thanh toán đã ghi nhận.
+- Chi phí tổng hợp từ chi phí, nhiên liệu và bảo trì.
+- Hiệu suất phương tiện và tuyến đường lấy từ chuyến đi.
+- Cảnh báo bảo trì và GPLX hiển thị trong 30 ngày tới.
 
 ---
 

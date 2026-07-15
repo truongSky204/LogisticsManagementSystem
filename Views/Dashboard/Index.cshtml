@@ -2,14 +2,25 @@
 @using System.Globalization
 @using System.Text.Json
 
+@functions {
+    private static string TrendIcon(decimal change) =>
+        change >= 0 ? "bi-arrow-up-right" : "bi-arrow-down-right";
+
+    private static string TrendClass(decimal change, bool inverse = false)
+    {
+        var isPositive = inverse ? change <= 0 : change >= 0;
+        return isPositive ? "trend-up" : "trend-down";
+    }
+}
+
 @{
     ViewData["Title"] = "Dashboard";
     var viCulture = CultureInfo.GetCultureInfo("vi-VN");
-    var revenueText = (Model.MonthlyRevenue / 1_000_000_000m).ToString("N2", viCulture);
-    var costText = (Model.MonthlyOperatingCost / 1_000_000_000m).ToString("N2", viCulture);
-    var sixMonthRevenueText = (Model.SixMonthRevenueInMillions / 1_000m).ToString("N2", viCulture);
     var utilizationText = Model.VehicleUtilizationRate.ToString("N1", viCulture);
-    var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var jsonOptions = new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
     var chartData = JsonSerializer.Serialize(new
     {
         revenue = Model.MonthlyRevenueData,
@@ -18,6 +29,25 @@
         vehicleUtilization = Model.VehicleUtilizationData,
         topRoutes = Model.TopRouteData
     }, jsonOptions);
+
+    string FormatMoney(decimal value)
+    {
+        var absoluteValue = Math.Abs(value);
+        if (absoluteValue >= 1_000_000_000m)
+        {
+            return $"{(value / 1_000_000_000m).ToString("N2", viCulture)} tỷ";
+        }
+
+        if (absoluteValue >= 1_000_000m)
+        {
+            return $"{(value / 1_000_000m).ToString("N1", viCulture)} triệu";
+        }
+
+        return $"{value.ToString("N0", viCulture)} ₫";
+    }
+
+    var sixMonthRevenueText = FormatMoney(
+        Model.SixMonthRevenueInMillions * 1_000_000m);
 }
 
 <div class="dashboard-heading">
@@ -27,17 +57,17 @@
         <p>Theo dõi hoạt động vận tải và các chỉ số quan trọng trong một màn hình.</p>
     </div>
     <div class="heading-meta">
-        <span class="live-indicator"><i></i>Dữ liệu mẫu</span>
+        <span class="live-indicator"><i></i>Dữ liệu trực tiếp</span>
         <span class="updated-time"><i class="bi bi-arrow-clockwise"></i>Cập nhật <time datetime="@Model.LastUpdated.ToString("O")">@Model.LastUpdated.ToString("HH:mm, dd/MM/yyyy")</time></span>
     </div>
 </div>
 
 <section class="stats-grid" aria-label="Chỉ số tổng quan">
     <article class="stat-card stat-card-blue">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-truck"></i></span><span class="trend trend-up"><i class="bi bi-arrow-up-right"></i> 4,2%</span></div>
+        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-truck"></i></span><span class="mini-ratio">+@Model.NewVehiclesThisMonth tháng này</span></div>
         <span class="stat-label">Tổng số phương tiện</span>
         <strong class="stat-value">@Model.TotalVehicles</strong>
-        <small>Toàn bộ đội xe</small>
+        <small>Toàn bộ đội xe chưa xóa</small>
     </article>
     <article class="stat-card stat-card-green">
         <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-lightning-charge"></i></span><span class="mini-ratio">@utilizationText%</span></div>
@@ -46,52 +76,81 @@
         <small>Đang thực hiện chuyến</small>
     </article>
     <article class="stat-card stat-card-orange">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-tools"></i></span><span class="trend trend-down"><i class="bi bi-arrow-down-right"></i> 2 xe</span></div>
+        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-tools"></i></span><span class="mini-ratio">@Model.UpcomingMaintenanceCount lịch tới hạn</span></div>
         <span class="stat-label">Phương tiện đang bảo trì</span>
         <strong class="stat-value">@Model.VehiclesInMaintenance</strong>
-        <small>3 xe sắp đến hạn</small>
+        <small>Lịch bảo trì trong 30 ngày tới</small>
     </article>
     <article class="stat-card stat-card-purple">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-person-vcard"></i></span><span class="trend trend-up"><i class="bi bi-arrow-up-right"></i> 3,6%</span></div>
+        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-person-vcard"></i></span><span class="mini-ratio">@Model.WorkingDrivers đang làm việc</span></div>
         <span class="stat-label">Tổng số tài xế</span>
         <strong class="stat-value">@Model.TotalDrivers</strong>
-        <small>108 đang làm việc</small>
+        <small>Không tính bản ghi đã xóa</small>
     </article>
     <article class="stat-card stat-card-cyan">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-people"></i></span><span class="trend trend-up"><i class="bi bi-arrow-up-right"></i> 8,1%</span></div>
+        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-people"></i></span><span class="mini-ratio">+@Model.NewCustomersThisMonth tháng này</span></div>
         <span class="stat-label">Tổng số khách hàng</span>
         <strong class="stat-value">@Model.TotalCustomers</strong>
-        <small>21 khách hàng mới</small>
+        <small>Khách hàng đang được quản lý</small>
     </article>
     <article class="stat-card stat-card-indigo">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-box-seam"></i></span><span class="trend trend-up"><i class="bi bi-arrow-up-right"></i> 12,4%</span></div>
+        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-box-seam"></i></span><span class="mini-ratio">@Model.OrdersCreatedThisYear trong năm</span></div>
         <span class="stat-label">Tổng số đơn vận chuyển</span>
         <strong class="stat-value">@Model.TotalTransportOrders.ToString("N0", viCulture)</strong>
-        <small>Tính từ đầu năm</small>
+        <small>Toàn bộ đơn chưa xóa</small>
     </article>
     <article class="stat-card stat-card-sky">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-geo-alt"></i></span><span class="mini-ratio">7 trễ</span></div>
+        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-geo-alt"></i></span><span class="mini-ratio">@Model.LateOrderCount giao trễ</span></div>
         <span class="stat-label">Đơn đang vận chuyển</span>
         <strong class="stat-value">@Model.OrdersInTransit</strong>
-        <small>Trên 26 tuyến đường</small>
+        <small>Trên @Model.ActiveRouteCountThisMonth tuyến trong tháng</small>
     </article>
     <article class="stat-card stat-card-emerald">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-check2-circle"></i></span><span class="trend trend-up"><i class="bi bi-arrow-up-right"></i> 9,7%</span></div>
+        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-check2-circle"></i></span><span class="mini-ratio">+@Model.CompletedOrdersThisMonth tháng này</span></div>
         <span class="stat-label">Đơn đã hoàn thành</span>
         <strong class="stat-value">@Model.CompletedOrders.ToString("N0", viCulture)</strong>
-        <small>Tỷ lệ đúng hạn 94,6%</small>
+        <small>Đơn ở trạng thái đã giao</small>
     </article>
     <article class="stat-card stat-card-revenue">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-cash-stack"></i></span><span class="trend trend-up"><i class="bi bi-arrow-up-right"></i> 12,6%</span></div>
+        <div class="stat-card-top">
+            <span class="stat-icon"><i class="bi bi-cash-stack"></i></span>
+            @if (Model.MonthlyRevenueChangePercent.HasValue)
+            {
+                var change = Model.MonthlyRevenueChangePercent.Value;
+                <span class="trend @TrendClass(change)"><i class="bi @TrendIcon(change)"></i> @Math.Abs(change).ToString("N1", viCulture)%</span>
+            }
+            else
+            {
+                <span class="mini-ratio">Chưa đối chiếu</span>
+            }
+        </div>
         <span class="stat-label">Doanh thu tháng này</span>
-        <strong class="stat-value stat-value-money">@revenueText tỷ</strong>
+        <strong class="stat-value stat-value-money">@FormatMoney(Model.MonthlyRevenue)</strong>
         <small>So với tháng trước</small>
     </article>
     <article class="stat-card stat-card-cost">
-        <div class="stat-card-top"><span class="stat-icon"><i class="bi bi-wallet2"></i></span><span class="trend trend-down"><i class="bi bi-arrow-down-right"></i> 3,2%</span></div>
+        <div class="stat-card-top">
+            <span class="stat-icon"><i class="bi bi-wallet2"></i></span>
+            @if (Model.MonthlyOperatingCostChangePercent.HasValue)
+            {
+                var change = Model.MonthlyOperatingCostChangePercent.Value;
+                <span class="trend @TrendClass(change, inverse: true)"><i class="bi @TrendIcon(change)"></i> @Math.Abs(change).ToString("N1", viCulture)%</span>
+            }
+            else
+            {
+                <span class="mini-ratio">Chưa đối chiếu</span>
+            }
+        </div>
         <span class="stat-label">Chi phí vận hành tháng này</span>
-        <strong class="stat-value stat-value-money">@costText tỷ</strong>
-        <small>64,4% doanh thu</small>
+        <strong class="stat-value stat-value-money">@FormatMoney(Model.MonthlyOperatingCost)</strong>
+        @if (Model.MonthlyRevenue > 0)
+        {
+            <small>@Model.OperatingCostRevenueRatio.ToString("N1", viCulture)% doanh thu tháng</small>
+        }
+        else
+        {
+            <small>Chưa có doanh thu để đối chiếu</small>
+        }
     </article>
 </section>
 
@@ -99,14 +158,17 @@
     <article class="dashboard-card chart-card chart-card-wide">
         <div class="card-heading">
             <div><span class="card-kicker">Tài chính</span><h2>Doanh thu theo tháng</h2><p>Đơn vị: triệu đồng</p></div>
-            <select class="form-select form-select-sm chart-period" aria-label="Khoảng thời gian doanh thu"><option>6 tháng gần nhất</option><option>Năm 2026</option></select>
+            <span class="chart-period-label">6 tháng gần nhất</span>
         </div>
-        <div class="chart-summary"><strong>@sixMonthRevenueText tỷ</strong><span class="trend trend-up"><i class="bi bi-arrow-up-right"></i> 11,8%</span><small>tổng doanh thu 6 tháng</small></div>
+        <div class="chart-summary">
+            <strong>@sixMonthRevenueText</strong>
+            <small>Tổng doanh thu đã ghi nhận trong 6 tháng</small>
+        </div>
         <div class="chart-wrap chart-wrap-revenue"><canvas id="revenueChart" aria-label="Biểu đồ doanh thu theo tháng"></canvas></div>
     </article>
 
     <article class="dashboard-card chart-card">
-        <div class="card-heading"><div><span class="card-kicker">Đơn hàng</span><h2>Trạng thái đơn hàng</h2><p>Trong tháng 7/2026</p></div><button class="card-icon-button" type="button" aria-label="Tùy chọn"><i class="bi bi-three-dots"></i></button></div>
+        <div class="card-heading"><div><span class="card-kicker">Đơn hàng</span><h2>Trạng thái đơn hàng</h2><p>@Model.CurrentMonthDisplayName</p></div></div>
         <div class="donut-chart-wrap">
             <div class="chart-wrap chart-wrap-donut"><canvas id="orderStatusChart" aria-label="Biểu đồ trạng thái đơn hàng"></canvas></div>
             <div class="donut-total"><strong>@Model.CurrentMonthOrderCount</strong><span>đơn hàng</span></div>
@@ -117,19 +179,19 @@
 
 <section class="dashboard-grid dashboard-grid-secondary" aria-label="Biểu đồ vận hành">
     <article class="dashboard-card chart-card">
-        <div class="card-heading"><div><span class="card-kicker">Chi phí</span><h2>Chi phí vận hành</h2><p>Tháng 7/2026 · triệu đồng</p></div></div>
+        <div class="card-heading"><div><span class="card-kicker">Chi phí</span><h2>Chi phí vận hành</h2><p>@Model.CurrentMonthDisplayName · triệu đồng</p></div></div>
         <div class="chart-wrap chart-wrap-medium"><canvas id="operatingCostChart" aria-label="Biểu đồ chi phí vận hành"></canvas></div>
     </article>
     <article class="dashboard-card chart-card">
-        <div class="card-heading"><div><span class="card-kicker">Đội xe</span><h2>Tỷ lệ sử dụng phương tiện</h2><p>Tình trạng 128 phương tiện</p></div></div>
+        <div class="card-heading"><div><span class="card-kicker">Đội xe</span><h2>Tỷ lệ sử dụng phương tiện</h2><p>Tình trạng @Model.TotalVehicles phương tiện</p></div></div>
         <div class="performance-layout">
             <div class="chart-wrap chart-wrap-small-donut"><canvas id="vehicleUtilizationChart" aria-label="Biểu đồ tỷ lệ sử dụng phương tiện"></canvas></div>
-            <div class="performance-score"><span>Đang khai thác</span><strong>@utilizationText%</strong><small><i class="bi bi-arrow-up-right"></i> 2,4% so với tháng trước</small></div>
+            <div class="performance-score"><span>Đang khai thác</span><strong>@utilizationText%</strong><small><i class="bi bi-truck"></i> @Model.ActiveVehicles / @Model.TotalVehicles phương tiện</small></div>
         </div>
         <div class="chart-legend compact" id="vehicleUtilizationLegend"></div>
     </article>
     <article class="dashboard-card chart-card">
-        <div class="card-heading"><div><span class="card-kicker">Tuyến đường</span><h2>Top tuyến đường</h2><p>Số chuyến trong tháng</p></div></div>
+        <div class="card-heading"><div><span class="card-kicker">Tuyến đường</span><h2>Top tuyến đường</h2><p>Số chuyến trong @Model.CurrentMonthDisplayName.ToLowerInvariant()</p></div></div>
         <div class="chart-wrap chart-wrap-medium"><canvas id="topRouteChart" aria-label="Biểu đồ top tuyến đường"></canvas></div>
     </article>
 </section>
@@ -137,14 +199,17 @@
 <section class="dashboard-grid dashboard-grid-lists" aria-label="Danh sách theo dõi">
     <article class="dashboard-card orders-card">
         <div class="card-heading table-heading">
-            <div><span class="card-kicker">Cập nhật mới</span><h2>Đơn vận chuyển gần đây</h2><p>Danh sách đơn được tạo gần đây</p></div>
-            <button class="btn btn-primary btn-sm" type="button" disabled><i class="bi bi-plus-lg"></i> Tạo đơn</button>
+            <div><span class="card-kicker">Cập nhật mới</span><h2>Đơn vận chuyển gần đây</h2><p>5 đơn được tạo gần nhất</p></div>
+            @if (User.IsInRole(ApplicationRoles.Admin) || User.IsInRole(ApplicationRoles.Dispatcher))
+            {
+                <a class="btn btn-primary btn-sm" asp-controller="TransportOrders" asp-action="Create"><i class="bi bi-plus-lg"></i> Tạo đơn</a>
+            }
         </div>
         <div class="table-toolbar">
             <label class="table-search"><i class="bi bi-search"></i><input id="orderSearch" type="search" placeholder="Tìm mã đơn, khách hàng..." aria-label="Tìm đơn vận chuyển" /></label>
             <select id="orderStatusFilter" class="form-select form-select-sm" aria-label="Lọc trạng thái đơn">
                 <option value="">Tất cả trạng thái</option>
-                <option>Chờ xác nhận</option><option>Đã xác nhận</option><option>Chờ lấy hàng</option><option>Đang vận chuyển</option><option>Đã giao</option>
+                <option>Chờ xác nhận</option><option>Đã xác nhận</option><option>Chờ lấy hàng</option><option>Đang lấy hàng</option><option>Đang vận chuyển</option><option>Đã giao</option><option>Đã hủy</option>
             </select>
         </div>
         <div class="table-responsive">
@@ -159,16 +224,20 @@
                         <td><span class="route-cell"><i class="bi bi-geo-alt"></i>@order.Route</span></td>
                         <td><span class="date-cell">@order.CreatedAt</span></td>
                         <td><span class="status-badge @order.StatusCssClass"><i></i>@order.Status</span></td>
-                        <td><button type="button" class="table-action" aria-label="Xem đơn @order.OrderCode" disabled><i class="bi bi-chevron-right"></i></button></td>
+                        <td>
+                            @if (User.IsInRole(ApplicationRoles.Admin) || User.IsInRole(ApplicationRoles.Dispatcher))
+                            {
+                                <a class="table-action" asp-controller="TransportOrders" asp-action="Details" asp-route-id="@order.Id" aria-label="Xem đơn @order.OrderCode"><i class="bi bi-chevron-right"></i></a>
+                            }
+                        </td>
                     </tr>
                 }
                 </tbody>
             </table>
-            <div id="emptyOrders" class="empty-table d-none"><i class="bi bi-search"></i><strong>Không tìm thấy đơn phù hợp</strong><span>Hãy thử từ khóa hoặc trạng thái khác.</span></div>
+            <div id="emptyOrders" class="empty-table d-none"><i class="bi bi-search"></i><strong>Không có đơn vận chuyển phù hợp</strong><span>Hãy thử từ khóa, trạng thái khác hoặc tạo đơn mới.</span></div>
         </div>
         <div class="table-footer">
-            <span>Hiển thị <strong id="orderResultCount">@Model.RecentOrders.Count</strong> trong @Model.RecentOrders.Count đơn</span>
-            <nav aria-label="Phân trang đơn vận chuyển"><ul class="pagination pagination-sm mb-0"><li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li><li class="page-item active"><span class="page-link">1</span></li><li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li></ul></nav>
+            <span>Hiển thị <strong id="orderResultCount">@Model.RecentOrders.Count</strong> trong @Model.RecentOrders.Count đơn gần nhất</span>
         </div>
     </article>
 
@@ -186,12 +255,20 @@
                 {
                     <div class="alert-item"><span class="alert-marker @alert.SeverityCssClass"><i class="bi bi-tools"></i></span><div class="alert-copy"><strong>@alert.Code</strong><span>@alert.Title</span></div><small class="alert-due @alert.SeverityCssClass">@alert.DueText</small></div>
                 }
+                @if (Model.MaintenanceAlerts.Count == 0)
+                {
+                    <div class="alert-empty"><i class="bi bi-check-circle"></i> Không có lịch bảo trì trong 30 ngày tới.</div>
+                }
             </div>
             <div class="tab-pane fade" id="license-pane" role="tabpanel" aria-labelledby="license-tab">
                 <h3 class="visually-hidden">Tài xế sắp hết hạn GPLX</h3>
                 @foreach (var alert in Model.LicenseAlerts)
                 {
                     <div class="alert-item"><span class="alert-marker @alert.SeverityCssClass"><i class="bi bi-person-vcard"></i></span><div class="alert-copy"><strong>@alert.Code</strong><span>@alert.Title</span></div><small class="alert-due @alert.SeverityCssClass">@alert.DueText</small></div>
+                }
+                @if (Model.LicenseAlerts.Count == 0)
+                {
+                    <div class="alert-empty"><i class="bi bi-check-circle"></i> Không có GPLX hết hạn trong 30 ngày tới.</div>
                 }
             </div>
             <div class="tab-pane fade" id="late-pane" role="tabpanel" aria-labelledby="late-tab">
@@ -200,9 +277,13 @@
                 {
                     <div class="alert-item"><span class="alert-marker @alert.SeverityCssClass"><i class="bi bi-clock-history"></i></span><div class="alert-copy"><strong>@alert.Code</strong><span>@alert.Title</span></div><small class="alert-due @alert.SeverityCssClass">@alert.DueText</small></div>
                 }
+                @if (Model.LateDeliveryAlerts.Count == 0)
+                {
+                    <div class="alert-empty"><i class="bi bi-check-circle"></i> Không có đơn giao trễ cần xử lý.</div>
+                }
             </div>
         </div>
-        <div class="alert-summary"><i class="bi bi-info-circle"></i><span>Có <strong>2 cảnh báo ưu tiên cao</strong> cần xử lý trong hôm nay.</span></div>
+        <div class="alert-summary"><i class="bi bi-info-circle"></i><span>Có <strong>@Model.HighPriorityAlertCount cảnh báo ưu tiên cao</strong> trong danh sách đang hiển thị.</span></div>
     </article>
 </section>
 

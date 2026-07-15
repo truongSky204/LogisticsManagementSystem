@@ -11,6 +11,7 @@ using TransportLogisticsManagement.Identity;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Customers;
 using TransportLogisticsManagement.Repositories.Drivers;
+using TransportLogisticsManagement.Repositories.Dashboard;
 using TransportLogisticsManagement.Repositories.Expenses;
 using TransportLogisticsManagement.Repositories.Fuel;
 using TransportLogisticsManagement.Repositories.Maintenance;
@@ -162,7 +163,8 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
-builder.Services.AddSingleton<IDashboardService, MockDashboardService>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddScoped<IDashboardService, DatabaseDashboardService>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IDriverRepository, DriverRepository>();

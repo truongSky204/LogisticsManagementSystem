@@ -30,8 +30,16 @@
   const chartFont = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   const gridColor = "rgba(226, 232, 240, 0.72)";
   const labelColor = "#8490a3";
-  const primaryColors = ["#3b6fd8", "#21a579", "#e49735", "#d65c60"];
-  const utilizationColors = ["#2f6bcc", "#26a77b", "#e7a33f"];
+  const primaryColors = [
+    "#e49735",
+    "#3b6fd8",
+    "#8492a6",
+    "#33a3bd",
+    "#277bc0",
+    "#21a579",
+    "#d65c60",
+  ];
+  const utilizationColors = ["#2f6bcc", "#26a77b", "#e7a33f", "#8a94a6"];
 
   Chart.defaults.font.family = chartFont;
   Chart.defaults.color = labelColor;
@@ -93,7 +101,6 @@
           },
           y: {
             beginAtZero: true,
-            suggestedMax: 4500,
             grid: { color: gridColor, drawTicks: false },
             border: { display: false },
             ticks: {
@@ -328,4 +335,5 @@
 
   searchInput?.addEventListener("input", filterOrders);
   statusFilter?.addEventListener("change", filterOrders);
+  filterOrders();
 })();
