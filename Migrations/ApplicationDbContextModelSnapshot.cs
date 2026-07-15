@@ -679,6 +679,92 @@ namespace TransportLogisticsManagement.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TransportLogisticsManagement.Entities.Trip", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("TransportOrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TransportRouteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TripCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DriverId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Trips_ActiveDriver")
+                        .HasFilter("[IsDeleted] = 0 AND [Status] <> N'Completed' AND [Status] <> N'Cancelled'");
+
+                    b.HasIndex("TransportOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Trips_ActiveTransportOrder")
+                        .HasFilter("[IsDeleted] = 0 AND [Status] <> N'Cancelled'");
+
+                    b.HasIndex("TransportRouteId")
+                        .HasDatabaseName("IX_Trips_TransportRouteId");
+
+                    b.HasIndex("TripCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Trips_TripCode");
+
+                    b.HasIndex("VehicleId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Trips_ActiveVehicle")
+                        .HasFilter("[IsDeleted] = 0 AND [Status] <> N'Completed' AND [Status] <> N'Cancelled'");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("IX_Trips_Status_CreatedAt");
+
+                    b.ToTable("Trips", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Trips_TimeRange", "[EndedAt] IS NULL OR ([StartedAt] IS NOT NULL AND [EndedAt] >= [StartedAt])");
+                        });
+                });
+
             modelBuilder.Entity("TransportLogisticsManagement.Entities.Vehicle", b =>
                 {
                     b.Property<int>("Id")
@@ -998,6 +1084,41 @@ namespace TransportLogisticsManagement.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("Driver");
+
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("TransportLogisticsManagement.Entities.Trip", b =>
+                {
+                    b.HasOne("TransportLogisticsManagement.Entities.Driver", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransportLogisticsManagement.Entities.TransportOrder", "TransportOrder")
+                        .WithMany()
+                        .HasForeignKey("TransportOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransportLogisticsManagement.Entities.TransportRoute", "TransportRoute")
+                        .WithMany()
+                        .HasForeignKey("TransportRouteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransportLogisticsManagement.Entities.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Driver");
+
+                    b.Navigation("TransportOrder");
+
+                    b.Navigation("TransportRoute");
 
                     b.Navigation("Vehicle");
                 });

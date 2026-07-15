@@ -1,0 +1,253 @@
+@model TripIndexViewModel
+@using TransportLogisticsManagement.Enums
+
+@{
+    ViewData["Title"] = "Quản lý chuyến đi";
+    var vietnamOffset = TimeSpan.FromHours(7);
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var successMessage = TempData["TripSuccessMessage"]?.ToString();
+    var errorMessage = TempData["TripErrorMessage"]?.ToString();
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc" ? "bi-arrow-up" : "bi-arrow-down";
+    string? AriaSort(string column) =>
+        Model.SortBy == column
+            ? Model.SortDirection == "asc" ? "ascending" : "descending"
+            : null;
+}
+
+<div class="trips-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb trips-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chuyến đi</li>
+            </ol>
+        </nav>
+        <h1>Quản lý chuyến đi</h1>
+        <p>Theo dõi phân công, hành trình và tiến độ thực hiện chuyến.</p>
+    </div>
+    <a class="btn btn-primary trips-primary-button" asp-action="Create">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i> Thêm chuyến đi
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+{
+    var isSuccess = !string.IsNullOrWhiteSpace(successMessage);
+    var message = isSuccess ? successMessage : errorMessage;
+    <div id="tripFlashMessage"
+         class="alert @(isSuccess ? "alert-success" : "alert-danger") d-flex align-items-center"
+         role="alert"
+         data-type="@(isSuccess ? "success" : "error")"
+         data-message="@message">
+        <i class="bi @(isSuccess ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2" aria-hidden="true"></i>
+        <span>@message</span>
+    </div>
+}
+
+<section class="trips-filter-card" aria-label="Tìm kiếm và lọc chuyến đi">
+    <form asp-action="Index" method="get" class="trips-filter-form" id="tripFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+        <div class="trips-filter-field trips-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="trips-input-icon-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Mã chuyến, đơn, biển số, tài xế..."
+                       autocomplete="off" />
+            </div>
+        </div>
+        <div class="trips-filter-field">
+            <label asp-for="Status">Trạng thái</label>
+            <select asp-for="Status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+        </div>
+        <div class="trips-filter-field">
+            <label asp-for="DateFrom">Từ ngày</label>
+            <input asp-for="DateFrom" class="form-control" type="date" />
+        </div>
+        <div class="trips-filter-field">
+            <label asp-for="DateTo">Đến ngày</label>
+            <input asp-for="DateTo" class="form-control" type="date" />
+        </div>
+        <div class="trips-filter-field trips-filter-page-size">
+            <label asp-for="PageSize">Hiển thị</label>
+            <select asp-for="PageSize" class="form-select" id="tripPageSize">
+                <option value="10">10 dòng</option>
+                <option value="20">20 dòng</option>
+                <option value="50">50 dòng</option>
+            </select>
+        </div>
+        <div class="trips-filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel" aria-hidden="true"></i> Áp dụng
+            </button>
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Đặt lại
+            </a>
+        </div>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.DateRangeError))
+    {
+        <p class="trips-filter-error">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i> @Model.DateRangeError
+        </p>
+    }
+</section>
+
+<section class="trips-table-card" aria-label="Danh sách chuyến đi">
+    <div class="trips-table-heading">
+        <div>
+            <h2>Danh sách chuyến đi</h2>
+            <p>Tìm thấy <strong>@Model.TotalItems</strong> chuyến phù hợp.</p>
+        </div>
+        <span><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive d-none d-lg-block">
+            <table class="table trips-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@AriaSort("tripCode")">
+                            <a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="tripCode" asp-route-sortDirection="@NextSortDirection("tripCode")" asp-route-pageSize="@Model.PageSize">
+                                Mã chuyến <i class="bi @SortIcon("tripCode")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("order")">
+                            <a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="order" asp-route-sortDirection="@NextSortDirection("order")" asp-route-pageSize="@Model.PageSize">
+                                Đơn vận chuyển <i class="bi @SortIcon("order")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col">Phân công</th>
+                        <th scope="col" aria-sort="@AriaSort("route")">
+                            <a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="route" asp-route-sortDirection="@NextSortDirection("route")" asp-route-pageSize="@Model.PageSize">
+                                Tuyến đường <i class="bi @SortIcon("route")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("status")">
+                            <a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="status" asp-route-sortDirection="@NextSortDirection("status")" asp-route-pageSize="@Model.PageSize">
+                                Trạng thái <i class="bi @SortIcon("status")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col">Thời gian</th>
+                        <th scope="col" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var trip in Model.Items)
+                    {
+                        <tr>
+                            <td><a class="trips-code-link" asp-action="Details" asp-route-id="@trip.Id">@trip.TripCode</a></td>
+                            <td><strong>@trip.OrderCode</strong><small>@trip.CustomerName</small></td>
+                            <td><span><i class="bi bi-truck"></i> @trip.VehicleDisplayName</span><small><i class="bi bi-person"></i> @trip.DriverDisplayName</small></td>
+                            <td>@trip.RouteDisplayName</td>
+                            <td><span class="trip-status @trip.StatusCssClass">@trip.StatusDisplayName</span></td>
+                            <td>
+                                <span>@(trip.StartedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa bắt đầu")</span>
+                                @if (trip.EndedAt.HasValue)
+                                {
+                                    <small>Kết thúc: @trip.EndedAt.Value.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</small>
+                                }
+                            </td>
+                            <td class="text-end"><partial name="_TripActions" model="@(new TripActionViewModel(trip.Id, trip.TripCode, trip.CanStart, trip.CanComplete, trip.CanCancel, returnUrl))" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="trips-mobile-list d-lg-none">
+            @foreach (var trip in Model.Items)
+            {
+                <article class="trips-mobile-card">
+                    <div class="trips-mobile-card-heading">
+                        <div><a asp-action="Details" asp-route-id="@trip.Id">@trip.TripCode</a><small>@trip.OrderCode · @trip.CustomerName</small></div>
+                        <span class="trip-status @trip.StatusCssClass">@trip.StatusDisplayName</span>
+                    </div>
+                    <dl>
+                        <div><dt>Phương tiện</dt><dd>@trip.VehicleDisplayName</dd></div>
+                        <div><dt>Tài xế</dt><dd>@trip.DriverDisplayName</dd></div>
+                        <div><dt>Tuyến đường</dt><dd>@trip.RouteDisplayName</dd></div>
+                        <div><dt>Bắt đầu</dt><dd>@(trip.StartedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa bắt đầu")</dd></div>
+                    </dl>
+                    <partial name="_TripActions" model="@(new TripActionViewModel(trip.Id, trip.TripCode, trip.CanStart, trip.CanComplete, trip.CanCancel, returnUrl))" />
+                </article>
+            }
+        </div>
+
+        <div class="trips-pagination-wrap">
+            <span>Hiển thị @Model.FirstItemNumber–@Model.LastItemNumber trong @Model.TotalItems chuyến</span>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang chuyến đi">
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : null)">
+                            <a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize"
+                               aria-label="Trang trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                        </li>
+                        @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : null)">
+                                <a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status"
+                                   asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                                   asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@pageNumber" asp-route-pageSize="@Model.PageSize">@pageNumber</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)">
+                            <a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize"
+                               aria-label="Trang sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="trips-empty-state">
+            <span><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+            <h3>Chưa có chuyến đi phù hợp</h3>
+            <p>Thử thay đổi bộ lọc hoặc tạo chuyến đầu tiên từ đơn đã xác nhận.</p>
+            <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm chuyến đi</a>
+        </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/trips.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/trips.js" asp-append-version="true"></script>
+}

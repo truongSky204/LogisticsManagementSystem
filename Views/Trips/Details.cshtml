@@ -1,0 +1,156 @@
+@model TripDetailsViewModel
+@using TransportLogisticsManagement.Enums
+
+@{
+    ViewData["Title"] = "Chi tiết chuyến đi";
+    var vietnamOffset = TimeSpan.FromHours(7);
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var successMessage = TempData["TripSuccessMessage"]?.ToString();
+    var errorMessage = TempData["TripErrorMessage"]?.ToString();
+}
+
+<div class="trips-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb trips-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Chuyến đi</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <div class="trips-title-row">
+            <h1>@Model.TripCode</h1>
+            <span class="trip-status @Model.StatusCssClass">@Model.StatusDisplayName</span>
+        </div>
+        <p>Thông tin hành trình, nguồn lực và thời gian thực hiện chuyến.</p>
+    </div>
+    <partial name="_TripActions" model="@(new TripActionViewModel(Model.Id, Model.TripCode, Model.CanStart, Model.CanComplete, Model.CanCancel, returnUrl))" />
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+{
+    var isSuccess = !string.IsNullOrWhiteSpace(successMessage);
+    var message = isSuccess ? successMessage : errorMessage;
+    <div id="tripFlashMessage"
+         class="alert @(isSuccess ? "alert-success" : "alert-danger") d-flex align-items-center"
+         role="alert"
+         data-type="@(isSuccess ? "success" : "error")"
+         data-message="@message">
+        <i class="bi @(isSuccess ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2" aria-hidden="true"></i>
+        <span>@message</span>
+    </div>
+}
+
+@if (Model.Status == TripStatus.Cancelled)
+{
+    <div class="alert alert-danger trips-cancelled-alert" role="alert">
+        <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+        Chuyến này đã bị hủy và không thể tiếp tục cập nhật trạng thái.
+    </div>
+}
+
+<section class="trips-timeline-card" aria-label="Tiến độ chuyến đi">
+    <div class="trips-card-heading">
+        <span><i class="bi bi-activity" aria-hidden="true"></i></span>
+        <div><h2>Tiến độ chuyến đi</h2><p>Ba mốc vận hành chính của chuyến.</p></div>
+    </div>
+    <ol class="trips-timeline">
+        @foreach (var item in Model.Timeline)
+        {
+            var stateClass = item.IsCompleted
+                ? "is-completed"
+                : item.IsCurrent ? "is-current" : "is-pending";
+            <li class="@stateClass">
+                <span class="timeline-marker"><i class="bi @item.IconCssClass" aria-hidden="true"></i></span>
+                <strong>@item.DisplayName</strong>
+            </li>
+        }
+    </ol>
+</section>
+
+<section class="trips-route-card">
+    <div class="trips-route-place route-pickup">
+        <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+        <div><small>Điểm lấy hàng</small><strong>@Model.PickupLocation</strong></div>
+    </div>
+    <div class="trips-route-line" aria-hidden="true"><span></span><i class="bi bi-truck-front-fill"></i><span></span></div>
+    <div class="trips-route-place route-delivery">
+        <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+        <div><small>Điểm giao hàng</small><strong>@Model.DeliveryLocation</strong></div>
+    </div>
+</section>
+
+<div class="trips-detail-grid">
+    <section class="trips-info-card">
+        <div class="trips-card-heading">
+            <span><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <div><h2>Đơn vận chuyển</h2><p>Đơn và khách hàng của chuyến.</p></div>
+        </div>
+        <dl>
+            <div><dt>Mã đơn</dt><dd>@Model.OrderCode</dd></div>
+            <div><dt>Khách hàng</dt><dd>@Model.CustomerName</dd></div>
+        </dl>
+    </section>
+
+    <section class="trips-info-card">
+        <div class="trips-card-heading">
+            <span><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+            <div><h2>Phân công</h2><p>Nguồn lực thực hiện chuyến.</p></div>
+        </div>
+        <dl>
+            <div><dt>Phương tiện</dt><dd>@Model.VehicleDisplayName</dd></div>
+            <div><dt>Tài xế</dt><dd>@Model.DriverDisplayName</dd></div>
+        </dl>
+    </section>
+
+    <section class="trips-info-card">
+        <div class="trips-card-heading">
+            <span><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+            <div><h2>Tuyến đường</h2><p>Khoảng cách và thời gian dự kiến.</p></div>
+        </div>
+        <dl>
+            <div><dt>Hành trình</dt><dd>@Model.RouteDisplayName</dd></div>
+            <div><dt>Quãng đường</dt><dd>@Model.RouteDistanceKilometers.ToString("N2") km</dd></div>
+            <div><dt>Thời gian dự kiến</dt><dd>@Model.EstimatedDurationMinutes phút</dd></div>
+        </dl>
+    </section>
+
+    <section class="trips-info-card">
+        <div class="trips-card-heading">
+            <span><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div><h2>Thời gian</h2><p>Các mốc thực tế và lịch sử cập nhật.</p></div>
+        </div>
+        <dl>
+            <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+            <div><dt>Bắt đầu</dt><dd>@(Model.StartedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa bắt đầu")</dd></div>
+            <div><dt>Kết thúc</dt><dd>@(Model.EndedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa kết thúc")</dd></div>
+            <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+
+    <section class="trips-info-card trips-audit-card">
+        <div class="trips-card-heading">
+            <span><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+            <div><h2>Thông tin hệ thống</h2><p>Dấu vết người tạo và người cập nhật.</p></div>
+        </div>
+        <dl>
+            <div><dt>Người tạo</dt><dd>@(Model.CreatedBy ?? "Hệ thống")</dd></div>
+            <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+</div>
+
+<div class="trips-details-footer">
+    <a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại danh sách</a>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/trips.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/trips.js" asp-append-version="true"></script>
+}

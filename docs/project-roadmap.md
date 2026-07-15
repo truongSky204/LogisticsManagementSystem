@@ -8,7 +8,7 @@
 - [x] Routes
 - [x] Warehouses
 - [x] Transport Orders
-- [ ] Trips
+- [x] Trips
 - [ ] Maintenance
 - [ ] Fuel
 - [ ] Expenses

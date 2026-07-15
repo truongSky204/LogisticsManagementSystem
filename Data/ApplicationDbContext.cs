@@ -13,6 +13,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Driver> Drivers => Set<Driver>();
     public DbSet<TransportOrder> TransportOrders => Set<TransportOrder>();
     public DbSet<TransportRoute> TransportRoutes => Set<TransportRoute>();
+    public DbSet<Trip> Trips => Set<Trip>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehicleType> VehicleTypes => Set<VehicleType>();
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();

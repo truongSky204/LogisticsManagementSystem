@@ -13,6 +13,7 @@ using TransportLogisticsManagement.Repositories.Customers;
 using TransportLogisticsManagement.Repositories.Drivers;
 using TransportLogisticsManagement.Repositories.Routes;
 using TransportLogisticsManagement.Repositories.TransportOrders;
+using TransportLogisticsManagement.Repositories.Trips;
 using TransportLogisticsManagement.Repositories.Users;
 using TransportLogisticsManagement.Repositories.Vehicles;
 using TransportLogisticsManagement.Repositories.Warehouses;
@@ -21,6 +22,7 @@ using TransportLogisticsManagement.Services.Customers;
 using TransportLogisticsManagement.Services.Drivers;
 using TransportLogisticsManagement.Services.Routes;
 using TransportLogisticsManagement.Services.TransportOrders;
+using TransportLogisticsManagement.Services.Trips;
 using TransportLogisticsManagement.Services.Users;
 using TransportLogisticsManagement.Services.Vehicles;
 using TransportLogisticsManagement.Services.Warehouses;
@@ -95,6 +97,10 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
             ApplicationRoles.Dispatcher));
+    options.AddPolicy(AuthorizationPolicies.ManageTrips,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Dispatcher));
     options.AddPolicy(AuthorizationPolicies.ManageUsers,
         policy => policy.RequireRole(ApplicationRoles.Admin));
     options.AddPolicy(AuthorizationPolicies.ManageWarehouses,
@@ -135,6 +141,8 @@ builder.Services.AddScoped<ITransportRouteRepository, TransportRouteRepository>(
 builder.Services.AddScoped<ITransportRouteService, TransportRouteService>();
 builder.Services.AddScoped<ITransportOrderRepository, TransportOrderRepository>();
 builder.Services.AddScoped<ITransportOrderService, TransportOrderService>();
+builder.Services.AddScoped<ITripRepository, TripRepository>();
+builder.Services.AddScoped<ITripService, TripService>();
 builder.Services.AddScoped<IWarehouseRepository, WarehouseRepository>();
 builder.Services.AddScoped<IWarehouseService, WarehouseService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();

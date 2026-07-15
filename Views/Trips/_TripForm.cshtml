@@ -1,0 +1,102 @@
+@model TripFormViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="alert alert-danger trips-validation-summary"
+     role="alert"></div>
+
+<section class="trips-form-section">
+    <div class="trips-section-heading">
+        <span><i class="bi bi-upc-scan" aria-hidden="true"></i></span>
+        <div>
+            <h2>Thông tin chuyến</h2>
+            <p>Mã chuyến là duy nhất và được tự động chuẩn hóa thành chữ in hoa.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <label asp-for="TripCode" class="form-label trips-required-label"></label>
+            <input asp-for="TripCode"
+                   class="form-control js-trip-code"
+                   placeholder="VD: TRIP-2026-001"
+                   autocomplete="off" />
+            <span asp-validation-for="TripCode" class="text-danger trips-field-validation"></span>
+        </div>
+        <div class="col-lg-8">
+            <label asp-for="TransportOrderId" class="form-label trips-required-label"></label>
+            <select asp-for="TransportOrderId" class="form-select" id="tripOrderSelect">
+                <option value="">-- Chọn đơn vận chuyển --</option>
+                @foreach (var order in Model.Orders)
+                {
+                    <option value="@order.Value"
+                            data-vehicle-id="@order.VehicleId"
+                            data-vehicle-name="@order.VehicleDisplayName"
+                            data-driver-id="@order.DriverId"
+                            data-driver-name="@order.DriverDisplayName">@order.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="TransportOrderId" class="text-danger trips-field-validation"></span>
+            <div class="form-text">Chỉ hiển thị đơn đủ điều kiện và chưa có chuyến đang hiệu lực.</div>
+        </div>
+    </div>
+</section>
+
+<section class="trips-form-section">
+    <div class="trips-section-heading">
+        <span><i class="bi bi-person-check" aria-hidden="true"></i></span>
+        <div>
+            <h2>Phân công từ đơn vận chuyển</h2>
+            <p>Phương tiện và tài xế được lấy từ đơn đã chọn, không thể thay đổi tại đây.</p>
+        </div>
+    </div>
+    <input asp-for="VehicleId" type="hidden" id="tripVehicleId" />
+    <input asp-for="DriverId" type="hidden" id="tripDriverId" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="VehicleId" class="form-label trips-required-label"></label>
+            <div class="trips-readonly-field">
+                <i class="bi bi-truck" aria-hidden="true"></i>
+                <input class="form-control"
+                       id="tripVehicleName"
+                       value="@Model.VehicleDisplayName"
+                       placeholder="Chọn đơn để hiển thị phương tiện"
+                       readonly />
+            </div>
+            <span asp-validation-for="VehicleId" class="text-danger trips-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DriverId" class="form-label trips-required-label"></label>
+            <div class="trips-readonly-field">
+                <i class="bi bi-person-vcard" aria-hidden="true"></i>
+                <input class="form-control"
+                       id="tripDriverName"
+                       value="@Model.DriverDisplayName"
+                       placeholder="Chọn đơn để hiển thị tài xế"
+                       readonly />
+            </div>
+            <span asp-validation-for="DriverId" class="text-danger trips-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="trips-form-section">
+    <div class="trips-section-heading">
+        <span><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+        <div>
+            <h2>Tuyến đường</h2>
+            <p>Chọn tuyến vận hành phù hợp với hành trình của đơn.</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-8">
+            <label asp-for="TransportRouteId" class="form-label trips-required-label"></label>
+            <select asp-for="TransportRouteId" class="form-select">
+                <option value="">-- Chọn tuyến đường --</option>
+                @foreach (var route in Model.Routes)
+                {
+                    <option value="@route.Value">@route.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="TransportRouteId" class="text-danger trips-field-validation"></span>
+        </div>
+    </div>
+</section>

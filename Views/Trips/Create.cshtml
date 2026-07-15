@@ -1,0 +1,65 @@
+@model TripFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm chuyến đi";
+    var canCreate = Model.Orders.Count > 0 && Model.Routes.Count > 0;
+}
+
+<div class="trips-page-heading trips-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb trips-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Chuyến đi</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thêm mới</li>
+            </ol>
+        </nav>
+        <h1>Thêm chuyến đi</h1>
+        <p>Tạo chuyến từ đơn vận chuyển đã được xác nhận và phân công hợp lệ.</p>
+    </div>
+</div>
+
+@if (!canCreate)
+{
+    <div class="alert alert-warning trips-availability-alert" role="alert">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <div>
+            <strong>Chưa đủ dữ liệu để tạo chuyến.</strong>
+            <span>
+                @if (Model.Orders.Count == 0)
+                {
+                    <text>Không có đơn vận chuyển đủ điều kiện. </text>
+                }
+                @if (Model.Routes.Count == 0)
+                {
+                    <text>Không có tuyến đường đang sử dụng.</text>
+                }
+            </span>
+        </div>
+    </div>
+}
+
+<form asp-action="Create"
+      method="post"
+      asp-antiforgery="true"
+      class="trips-form-card"
+      novalidate>
+    <partial name="_TripForm" model="Model" />
+    <div class="trips-form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit" disabled="@(!canCreate)">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu chuyến đi
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/trips.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/trips.js" asp-append-version="true"></script>
+}

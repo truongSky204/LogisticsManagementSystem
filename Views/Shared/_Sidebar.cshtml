@@ -35,10 +35,17 @@
                 <span>Đơn vận chuyển</span>
             </a>
         }
-        <span class="sidebar-link is-disabled" aria-disabled="true">
-            <i class="bi bi-signpost-split" aria-hidden="true"></i>
-            <span>Chuyến đi</span>
-        </span>
+        @if (User.IsInRole(ApplicationRoles.Admin) ||
+             User.IsInRole(ApplicationRoles.Dispatcher))
+        {
+            <a class="@LinkClass("Trips")"
+               asp-controller="Trips"
+               asp-action="Index"
+               aria-current="@AriaCurrent("Trips")">
+                <i class="bi bi-signpost-split" aria-hidden="true"></i>
+                <span>Chuyến đi</span>
+            </a>
+        }
         @if (User.IsInRole(ApplicationRoles.Admin) ||
              User.IsInRole(ApplicationRoles.Dispatcher))
         {

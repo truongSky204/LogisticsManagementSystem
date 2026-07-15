@@ -1,0 +1,35 @@
+@model TripActionViewModel
+@using TransportLogisticsManagement.Enums
+
+<div class="trips-row-actions">
+    <a class="btn btn-sm btn-light" asp-action="Details" asp-route-id="@Model.Id" title="Xem chi tiết" aria-label="Xem chi tiết @Model.TripCode">
+        <i class="bi bi-eye" aria-hidden="true"></i>
+    </a>
+    @if (Model.CanStart)
+    {
+        <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" asp-antiforgery="true"
+              class="d-inline js-trip-status-form" data-trip="@Model.TripCode" data-action="bắt đầu">
+            <input type="hidden" name="status" value="@TripStatus.InProgress" />
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button class="btn btn-sm btn-success" type="submit" title="Bắt đầu chuyến"><i class="bi bi-play-fill"></i></button>
+        </form>
+    }
+    @if (Model.CanComplete)
+    {
+        <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" asp-antiforgery="true"
+              class="d-inline js-trip-status-form" data-trip="@Model.TripCode" data-action="hoàn thành">
+            <input type="hidden" name="status" value="@TripStatus.Completed" />
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button class="btn btn-sm btn-primary" type="submit" title="Hoàn thành chuyến"><i class="bi bi-check2"></i></button>
+        </form>
+    }
+    @if (Model.CanCancel)
+    {
+        <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" asp-antiforgery="true"
+              class="d-inline js-trip-status-form" data-trip="@Model.TripCode" data-action="hủy">
+            <input type="hidden" name="status" value="@TripStatus.Cancelled" />
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button class="btn btn-sm btn-outline-danger" type="submit" title="Hủy chuyến"><i class="bi bi-x-lg"></i></button>
+        </form>
+    }
+</div>
