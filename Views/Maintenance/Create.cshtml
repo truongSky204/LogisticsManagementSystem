@@ -1,0 +1,47 @@
+@model MaintenanceFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm bảo trì";
+    var canCreate = Model.Vehicles.Count > 0;
+}
+
+<div class="maintenance-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb maintenance-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Bảo trì</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thêm mới</li>
+            </ol>
+        </nav>
+        <h1>Thêm bản ghi bảo trì</h1>
+        <p>Lập kế hoạch hoặc bắt đầu bảo trì cho phương tiện.</p>
+    </div>
+</div>
+
+@if (!canCreate)
+{
+    <div class="alert alert-warning" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Chưa có phương tiện để tạo bản ghi bảo trì.
+    </div>
+}
+
+<form asp-action="Create" method="post" asp-antiforgery="true" class="maintenance-form-card" novalidate>
+    <partial name="_MaintenanceForm" model="Model" />
+    <div class="maintenance-form-actions">
+        <a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại</a>
+        <button class="btn btn-primary" type="submit" disabled="@(!canCreate)">
+            <i class="bi bi-check2-circle"></i> Lưu bảo trì
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/maintenance.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/maintenance.js" asp-append-version="true"></script>
+}

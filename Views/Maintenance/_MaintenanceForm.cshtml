@@ -1,0 +1,91 @@
+@model MaintenanceFormViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="alert alert-danger maintenance-validation-summary"
+     role="alert"></div>
+
+<section class="maintenance-form-section">
+    <div class="maintenance-section-heading">
+        <span><i class="bi bi-truck" aria-hidden="true"></i></span>
+        <div>
+            <h2>Phương tiện và kế hoạch</h2>
+            <p>Chọn xe, loại công việc và ngày thực hiện bảo trì.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <label asp-for="VehicleId" class="form-label maintenance-required-label"></label>
+            @if (Model.IsVehicleLocked)
+            {
+                <input asp-for="VehicleId" type="hidden" />
+                <select asp-for="VehicleId" class="form-select" disabled>
+                    @foreach (var vehicle in Model.Vehicles)
+                    {
+                        <option value="@vehicle.Value">@vehicle.DisplayName</option>
+                    }
+                </select>
+                <div class="form-text">Không thể đổi xe sau khi bảo trì đã bắt đầu.</div>
+            }
+            else
+            {
+                <select asp-for="VehicleId" class="form-select">
+                    <option value="">-- Chọn phương tiện --</option>
+                    @foreach (var vehicle in Model.Vehicles)
+                    {
+                        <option value="@vehicle.Value">@vehicle.DisplayName</option>
+                    }
+                </select>
+            }
+            <span asp-validation-for="VehicleId" class="text-danger maintenance-field-validation"></span>
+        </div>
+        <div class="col-lg-6">
+            <label asp-for="MaintenanceType" class="form-label maintenance-required-label"></label>
+            <input asp-for="MaintenanceType"
+                   class="form-control js-trim-maintenance-input"
+                   placeholder="VD: Thay dầu động cơ"
+                   autocomplete="off" />
+            <span asp-validation-for="MaintenanceType" class="text-danger maintenance-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="MaintenanceDate" class="form-label maintenance-required-label"></label>
+            <input asp-for="MaintenanceDate" class="form-control" type="date" />
+            <span asp-validation-for="MaintenanceDate" class="text-danger maintenance-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Cost" class="form-label maintenance-required-label"></label>
+            <div class="input-group">
+                <input asp-for="Cost"
+                       class="form-control"
+                       type="number"
+                       min="0"
+                       step="1000"
+                       placeholder="0" />
+                <span class="input-group-text">VNĐ</span>
+            </div>
+            <span asp-validation-for="Cost" class="text-danger maintenance-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="maintenance-form-section">
+    <div class="maintenance-section-heading">
+        <span><i class="bi bi-activity" aria-hidden="true"></i></span>
+        <div>
+            <h2>Trạng thái</h2>
+            <p>Xe sẽ chuyển sang trạng thái bảo trì khi công việc bắt đầu.</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-6">
+            <label asp-for="Status" class="form-label maintenance-required-label"></label>
+            <select asp-for="Status" class="form-select" id="maintenanceStatusSelect">
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="Status" class="text-danger maintenance-field-validation"></span>
+            <div class="form-text">Chỉ xe đang sẵn sàng và không có chuyến hiệu lực mới được bắt đầu bảo trì.</div>
+        </div>
+    </div>
+</section>

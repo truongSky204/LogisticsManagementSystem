@@ -11,6 +11,8 @@ using TransportLogisticsManagement.Identity;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Customers;
 using TransportLogisticsManagement.Repositories.Drivers;
+using TransportLogisticsManagement.Repositories.Fuel;
+using TransportLogisticsManagement.Repositories.Maintenance;
 using TransportLogisticsManagement.Repositories.Routes;
 using TransportLogisticsManagement.Repositories.TransportOrders;
 using TransportLogisticsManagement.Repositories.Trips;
@@ -20,6 +22,8 @@ using TransportLogisticsManagement.Repositories.Warehouses;
 using TransportLogisticsManagement.Services.Dashboard;
 using TransportLogisticsManagement.Services.Customers;
 using TransportLogisticsManagement.Services.Drivers;
+using TransportLogisticsManagement.Services.Fuel;
+using TransportLogisticsManagement.Services.Maintenance;
 using TransportLogisticsManagement.Services.Routes;
 using TransportLogisticsManagement.Services.TransportOrders;
 using TransportLogisticsManagement.Services.Trips;
@@ -89,6 +93,14 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
             ApplicationRoles.Dispatcher));
+    options.AddPolicy(AuthorizationPolicies.ManageFuel,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Accountant));
+    options.AddPolicy(AuthorizationPolicies.ManageMaintenance,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Dispatcher));
     options.AddPolicy(AuthorizationPolicies.ManageRoutes,
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
@@ -137,6 +149,10 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IDriverRepository, DriverRepository>();
 builder.Services.AddScoped<IDriverService, DriverService>();
+builder.Services.AddScoped<IFuelTransactionRepository, FuelTransactionRepository>();
+builder.Services.AddScoped<IFuelTransactionService, FuelTransactionService>();
+builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
+builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
 builder.Services.AddScoped<ITransportRouteRepository, TransportRouteRepository>();
 builder.Services.AddScoped<ITransportRouteService, TransportRouteService>();
 builder.Services.AddScoped<ITransportOrderRepository, TransportOrderRepository>();

@@ -1,0 +1,54 @@
+.maintenance-page-heading { align-items: flex-end; display: flex; gap: 1.25rem; justify-content: space-between; margin-bottom: 1.4rem; }
+.maintenance-page-heading h1 { color: #183153; font-size: clamp(1.55rem, 2.5vw, 2rem); font-weight: 750; margin: .25rem 0 .35rem; }
+.maintenance-page-heading p, .maintenance-table-heading p, .maintenance-section-heading p, .maintenance-card-heading p { color: #6c7a90; margin: 0; }
+.maintenance-breadcrumb { font-size: .84rem; margin: 0; }
+.maintenance-primary-button, .maintenance-form-actions .btn { align-items: center; border-radius: .65rem; display: inline-flex; gap: .4rem; white-space: nowrap; }
+.maintenance-filter-card, .maintenance-table-card, .maintenance-form-card, .maintenance-info-card { background: #fff; border: 1px solid #e5eaf1; border-radius: .9rem; box-shadow: 0 .2rem .85rem rgb(34 55 89 / 6%); }
+.maintenance-filter-card { margin-bottom: 1.2rem; padding: 1rem; }
+.maintenance-filter-form { align-items: end; display: grid; gap: .8rem; grid-template-columns: minmax(220px, 1.6fr) repeat(5, minmax(130px, 1fr)) auto; }
+.maintenance-filter-field label { color: #4c5b72; display: block; font-size: .78rem; font-weight: 700; margin-bottom: .3rem; }
+.maintenance-input-icon-wrap { position: relative; }
+.maintenance-input-icon-wrap i { color: #8793a7; left: .75rem; position: absolute; top: 50%; transform: translateY(-50%); }
+.maintenance-input-icon-wrap input { padding-left: 2.15rem; }
+.maintenance-filter-actions { display: flex; gap: .4rem; }
+.maintenance-filter-error { color: #b42318; font-size: .82rem; margin: .7rem 0 0; }
+.maintenance-table-card { overflow: hidden; }
+.maintenance-table-heading { align-items: center; border-bottom: 1px solid #edf0f5; display: flex; justify-content: space-between; padding: 1rem 1.15rem; }
+.maintenance-table-heading h2, .maintenance-section-heading h2, .maintenance-card-heading h2 { color: #283952; font-size: 1rem; font-weight: 750; margin: 0 0 .15rem; }
+.maintenance-table-heading > span, .maintenance-section-heading > span, .maintenance-card-heading > span { align-items: center; background: #fff3df; border-radius: .65rem; color: #c56a00; display: inline-flex; flex: 0 0 auto; height: 2.5rem; justify-content: center; width: 2.5rem; }
+.maintenance-table th { background: #f7f9fc; color: #5d6a7f; font-size: .73rem; padding: .8rem .7rem; text-transform: uppercase; white-space: nowrap; }
+.maintenance-table th a { color: inherit; text-decoration: none; }
+.maintenance-table td { border-color: #edf0f5; color: #3c4b62; font-size: .84rem; padding: .8rem .7rem; }
+.maintenance-status { border-radius: 999px; display: inline-flex; font-size: .72rem; font-weight: 700; padding: .3rem .65rem; white-space: nowrap; }
+.maintenance-status-warning { background: #fff4d6; color: #8a6100; }
+.maintenance-status-info { background: #dff5ff; color: #075985; }
+.maintenance-status-success { background: #dcfce7; color: #166534; }
+.maintenance-status-danger { background: #fee2e2; color: #991b1b; }
+.maintenance-status-secondary { background: #edf0f5; color: #536175; }
+.maintenance-row-actions { display: flex; gap: .3rem; justify-content: flex-end; }
+.maintenance-table-footer { align-items: center; color: #6b778c; display: flex; font-size: .82rem; justify-content: space-between; padding: 1rem 1.15rem; }
+.maintenance-table-footer p { margin: 0; }
+.maintenance-empty-state { color: #6f7c90; padding: 3.5rem 1rem; text-align: center; }
+.maintenance-empty-state > span { color: #d8994a; display: block; font-size: 2.4rem; }
+.maintenance-empty-state h3 { color: #33435c; font-size: 1.15rem; margin-top: .5rem; }
+.maintenance-form-card { overflow: hidden; }
+.maintenance-form-section { border-bottom: 1px solid #edf0f5; padding: 1.35rem; }
+.maintenance-section-heading, .maintenance-card-heading { align-items: center; display: flex; gap: .75rem; margin-bottom: 1rem; }
+.maintenance-required-label::after { color: #d92d20; content: " *"; }
+.maintenance-field-validation { display: block; font-size: .78rem; margin-top: .3rem; }
+.maintenance-validation-summary:empty { display: none; }
+.maintenance-validation-summary { border: 0; border-radius: 0; margin: 0; }
+.maintenance-form-actions { display: flex; justify-content: space-between; padding: 1.1rem 1.35rem; }
+.maintenance-title-row { align-items: center; display: flex; flex-wrap: wrap; gap: .7rem; }
+.maintenance-detail-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.maintenance-info-card { padding: 1.2rem; }
+.maintenance-audit-card { grid-column: 1 / -1; }
+.maintenance-info-card dl { margin: 0; }
+.maintenance-info-card dl > div { border-bottom: 1px solid #edf0f5; display: grid; gap: .75rem; grid-template-columns: minmax(120px, .4fr) 1fr; padding: .6rem 0; }
+.maintenance-info-card dl > div:last-child { border-bottom: 0; }
+.maintenance-info-card dt { color: #748096; font-size: .82rem; font-weight: 600; }
+.maintenance-info-card dd { color: #33435b; font-size: .86rem; margin: 0; text-align: right; }
+.maintenance-details-footer { margin-top: 1.2rem; }
+@media (max-width: 1399.98px) { .maintenance-filter-form { grid-template-columns: repeat(4, minmax(0, 1fr)); } .maintenance-filter-search { grid-column: span 2; } }
+@media (max-width: 767.98px) { .maintenance-page-heading { align-items: stretch; flex-direction: column; } .maintenance-primary-button { justify-content: center; } .maintenance-filter-form { grid-template-columns: 1fr 1fr; } .maintenance-filter-search, .maintenance-filter-actions { grid-column: 1 / -1; } .maintenance-filter-actions .btn { flex: 1; } .maintenance-table-footer { align-items: flex-start; flex-direction: column; gap: .75rem; } .maintenance-detail-grid { grid-template-columns: 1fr; } .maintenance-audit-card { grid-column: auto; } }
+@media (max-width: 479.98px) { .maintenance-filter-form { grid-template-columns: 1fr; } .maintenance-filter-search, .maintenance-filter-actions { grid-column: auto; } .maintenance-form-actions { flex-direction: column-reverse; gap: .6rem; } .maintenance-form-actions .btn { justify-content: center; } .maintenance-info-card dl > div { grid-template-columns: 1fr; gap: .15rem; } .maintenance-info-card dd { text-align: left; } }

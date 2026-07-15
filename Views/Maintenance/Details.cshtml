@@ -1,0 +1,60 @@
+@model MaintenanceDetailsViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Chi tiết bảo trì";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var vietnamOffset = TimeSpan.FromHours(7);
+}
+
+<div class="maintenance-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb maintenance-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Bảo trì</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <div class="maintenance-title-row">
+            <h1>@Model.MaintenanceType</h1>
+            <span class="maintenance-status @Model.StatusCssClass">@Model.StatusDisplayName</span>
+        </div>
+        <p>Thông tin công việc bảo trì của phương tiện @Model.LicensePlate.</p>
+    </div>
+    <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i> Chỉnh sửa</a>
+</div>
+
+<div class="maintenance-detail-grid">
+    <section class="maintenance-info-card">
+        <div class="maintenance-card-heading"><span><i class="bi bi-truck"></i></span><div><h2>Phương tiện</h2><p>Xe được đưa vào kế hoạch bảo trì.</p></div></div>
+        <dl>
+            <div><dt>Mã phương tiện</dt><dd>@Model.VehicleCode</dd></div>
+            <div><dt>Biển số</dt><dd>@Model.LicensePlate</dd></div>
+        </dl>
+    </section>
+    <section class="maintenance-info-card">
+        <div class="maintenance-card-heading"><span><i class="bi bi-tools"></i></span><div><h2>Nội dung bảo trì</h2><p>Công việc, thời gian và chi phí.</p></div></div>
+        <dl>
+            <div><dt>Loại bảo trì</dt><dd>@Model.MaintenanceType</dd></div>
+            <div><dt>Ngày bảo trì</dt><dd>@Model.MaintenanceDate.ToString("dd/MM/yyyy")</dd></div>
+            <div><dt>Chi phí</dt><dd>@Model.Cost.ToString("N0", viCulture) ₫</dd></div>
+            <div><dt>Trạng thái</dt><dd><span class="maintenance-status @Model.StatusCssClass">@Model.StatusDisplayName</span></dd></div>
+        </dl>
+    </section>
+    <section class="maintenance-info-card maintenance-audit-card">
+        <div class="maintenance-card-heading"><span><i class="bi bi-clock-history"></i></span><div><h2>Thông tin hệ thống</h2><p>Lịch sử tạo và cập nhật gần nhất.</p></div></div>
+        <dl>
+            <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+            <div><dt>Người tạo</dt><dd>@(Model.CreatedBy ?? "Hệ thống")</dd></div>
+            <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+            <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+</div>
+
+<div class="maintenance-details-footer"><a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại danh sách</a></div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/maintenance.css" asp-append-version="true" />
+}

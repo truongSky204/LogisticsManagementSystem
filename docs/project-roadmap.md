@@ -9,8 +9,8 @@
 - [x] Warehouses
 - [x] Transport Orders
 - [x] Trips
-- [ ] Maintenance
-- [ ] Fuel
+- [x] Maintenance
+- [x] Fuel
 - [ ] Expenses
 - [ ] Payments
 - [ ] Users

@@ -1,0 +1,159 @@
+@model MaintenanceIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Quản lý bảo trì";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var successMessage = TempData["MaintenanceSuccessMessage"]?.ToString();
+    var errorMessage = TempData["MaintenanceErrorMessage"]?.ToString();
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc" ? "bi-arrow-up" : "bi-arrow-down";
+}
+
+<div class="maintenance-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb maintenance-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Bảo trì</li>
+            </ol>
+        </nav>
+        <h1>Quản lý bảo trì</h1>
+        <p>Lập kế hoạch, theo dõi chi phí và trạng thái bảo trì phương tiện.</p>
+    </div>
+    <a class="btn btn-primary maintenance-primary-button" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm bảo trì</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+{
+    var isSuccess = !string.IsNullOrWhiteSpace(successMessage);
+    var message = isSuccess ? successMessage : errorMessage;
+    <div id="maintenanceFlashMessage"
+         class="alert @(isSuccess ? "alert-success" : "alert-danger")"
+         role="alert"
+         data-type="@(isSuccess ? "success" : "error")"
+         data-message="@message">@message</div>
+}
+
+<section class="maintenance-filter-card" aria-label="Tìm kiếm và lọc bảo trì">
+    <form asp-action="Index" method="get" class="maintenance-filter-form" id="maintenanceFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+        <div class="maintenance-filter-field maintenance-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="maintenance-input-icon-wrap">
+                <i class="bi bi-search"></i>
+                <input asp-for="SearchTerm" class="form-control" placeholder="Loại bảo trì, mã xe, biển số..." />
+            </div>
+        </div>
+        <div class="maintenance-filter-field">
+            <label asp-for="VehicleId">Phương tiện</label>
+            <select asp-for="VehicleId" class="form-select">
+                <option value="">Tất cả phương tiện</option>
+                @foreach (var vehicle in Model.Vehicles)
+                {
+                    <option value="@vehicle.Value">@vehicle.DisplayName</option>
+                }
+            </select>
+        </div>
+        <div class="maintenance-filter-field">
+            <label asp-for="Status">Trạng thái</label>
+            <select asp-for="Status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+        </div>
+        <div class="maintenance-filter-field"><label asp-for="DateFrom">Từ ngày</label><input asp-for="DateFrom" class="form-control" type="date" /></div>
+        <div class="maintenance-filter-field"><label asp-for="DateTo">Đến ngày</label><input asp-for="DateTo" class="form-control" type="date" /></div>
+        <div class="maintenance-filter-field"><label asp-for="PageSize">Hiển thị</label><select asp-for="PageSize" class="form-select" id="maintenancePageSize"><option value="10">10 dòng</option><option value="20">20 dòng</option><option value="50">50 dòng</option></select></div>
+        <div class="maintenance-filter-actions">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Áp dụng</button>
+            <a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i> Đặt lại</a>
+        </div>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.DateRangeError))
+    {
+        <p class="maintenance-filter-error"><i class="bi bi-exclamation-circle"></i> @Model.DateRangeError</p>
+    }
+</section>
+
+<section class="maintenance-table-card" aria-label="Danh sách bảo trì">
+    <div class="maintenance-table-heading"><div><h2>Danh sách bảo trì</h2><p>Tìm thấy <strong>@Model.TotalItems</strong> bản ghi phù hợp.</p></div><span><i class="bi bi-tools"></i></span></div>
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table maintenance-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="vehicle" asp-route-sortDirection="@NextSortDirection("vehicle")" asp-route-pageSize="@Model.PageSize">Phương tiện <i class="bi @SortIcon("vehicle")"></i></a></th>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="maintenanceType" asp-route-sortDirection="@NextSortDirection("maintenanceType")" asp-route-pageSize="@Model.PageSize">Loại bảo trì <i class="bi @SortIcon("maintenanceType")"></i></a></th>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="maintenanceDate" asp-route-sortDirection="@NextSortDirection("maintenanceDate")" asp-route-pageSize="@Model.PageSize">Ngày <i class="bi @SortIcon("maintenanceDate")"></i></a></th>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="cost" asp-route-sortDirection="@NextSortDirection("cost")" asp-route-pageSize="@Model.PageSize">Chi phí <i class="bi @SortIcon("cost")"></i></a></th>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="status" asp-route-sortDirection="@NextSortDirection("status")" asp-route-pageSize="@Model.PageSize">Trạng thái <i class="bi @SortIcon("status")"></i></a></th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>@record.VehicleDisplayName</strong></td>
+                            <td>@record.MaintenanceType</td>
+                            <td>@record.MaintenanceDate.ToString("dd/MM/yyyy")</td>
+                            <td>@record.Cost.ToString("N0", viCulture) ₫</td>
+                            <td><span class="maintenance-status @record.StatusCssClass">@record.StatusDisplayName</span></td>
+                            <td>
+                                <div class="maintenance-row-actions">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@record.Id" title="Chi tiết"><i class="bi bi-eye"></i></a>
+                                    <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@record.Id" title="Chỉnh sửa"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="Delete" asp-route-id="@record.Id" method="post" asp-antiforgery="true" class="d-inline js-delete-maintenance" data-maintenance="@record.MaintenanceType" data-vehicle="@record.VehicleDisplayName">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Xóa"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="maintenance-table-footer">
+            <p>Hiển thị <strong>@Model.FirstItemNumber–@Model.LastItemNumber</strong> trong <strong>@Model.TotalItems</strong> bản ghi.</p>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang bảo trì"><ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize"><i class="bi bi-chevron-left"></i></a></li>
+                    @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.Page ? "active" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@pageNumber" asp-route-pageSize="@Model.PageSize">@pageNumber</a></li>
+                    }
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize"><i class="bi bi-chevron-right"></i></a></li>
+                </ul></nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="maintenance-empty-state"><span><i class="bi bi-tools"></i></span><h3>Chưa có bản ghi bảo trì phù hợp</h3><p>Thử thay đổi bộ lọc hoặc tạo kế hoạch bảo trì đầu tiên.</p><a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm bảo trì</a></div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/maintenance.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/maintenance.js" asp-append-version="true"></script>
+}

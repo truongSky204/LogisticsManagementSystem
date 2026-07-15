@@ -1,0 +1,72 @@
+@model FuelTransactionFormViewModel
+@using System.Globalization
+
+@{
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger fuel-validation-summary" role="alert"></div>
+
+<section class="fuel-form-section">
+    <div class="fuel-section-heading">
+        <span><i class="bi bi-truck" aria-hidden="true"></i></span>
+        <div><h2>Phương tiện và tài xế</h2><p>Chọn nguồn lực phát sinh giao dịch nhiên liệu.</p></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="VehicleId" class="form-label fuel-required-label"></label>
+            <select asp-for="VehicleId" class="form-select">
+                <option value="">-- Chọn phương tiện --</option>
+                @foreach (var vehicle in Model.Vehicles)
+                {
+                    <option value="@vehicle.Value">@vehicle.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="VehicleId" class="text-danger fuel-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DriverId" class="form-label fuel-required-label"></label>
+            <select asp-for="DriverId" class="form-select">
+                <option value="">-- Chọn tài xế --</option>
+                @foreach (var driver in Model.Drivers)
+                {
+                    <option value="@driver.Value">@driver.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="DriverId" class="text-danger fuel-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="fuel-form-section">
+    <div class="fuel-section-heading">
+        <span><i class="bi bi-fuel-pump" aria-hidden="true"></i></span>
+        <div><h2>Thông tin nhiên liệu</h2><p>Thành tiền được hệ thống tự động tính từ số lít và đơn giá.</p></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Liters" class="form-label fuel-required-label"></label>
+            <div class="input-group">
+                <input asp-for="Liters" class="form-control js-fuel-number" type="number" min="0.01" step="0.01" placeholder="0,00" />
+                <span class="input-group-text">lít</span>
+            </div>
+            <span asp-validation-for="Liters" class="text-danger fuel-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="UnitPrice" class="form-label fuel-required-label"></label>
+            <div class="input-group">
+                <input asp-for="UnitPrice" class="form-control js-fuel-number" type="number" min="0.01" step="100" placeholder="0" />
+                <span class="input-group-text">VNĐ/lít</span>
+            </div>
+            <span asp-validation-for="UnitPrice" class="text-danger fuel-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Thành tiền</label>
+            <div class="fuel-total-preview" id="fuelTotalPreview" data-initial-total="@Model.CalculatedTotal.ToString(CultureInfo.InvariantCulture)">
+                <i class="bi bi-calculator"></i>
+                <strong>@Model.CalculatedTotal.ToString("N0", viCulture) ₫</strong>
+            </div>
+            <div class="form-text">Giá trị này được tính lại và kiểm tra tại máy chủ.</div>
+        </div>
+    </div>
+</section>

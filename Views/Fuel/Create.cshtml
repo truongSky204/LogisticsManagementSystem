@@ -1,0 +1,36 @@
+@model FuelTransactionFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm giao dịch nhiên liệu";
+    var canCreate = Model.Vehicles.Count > 0 && Model.Drivers.Count > 0;
+}
+
+<div class="fuel-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn"><ol class="breadcrumb fuel-breadcrumb"><li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li><li class="breadcrumb-item"><a asp-action="Index">Nhiên liệu</a></li><li class="breadcrumb-item active">Thêm mới</li></ol></nav>
+        <h1>Thêm giao dịch nhiên liệu</h1>
+        <p>Ghi nhận lượng nhiên liệu và chi phí phát sinh.</p>
+    </div>
+</div>
+
+@if (!canCreate)
+{
+    <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i> Cần có phương tiện và tài xế để tạo giao dịch.</div>
+}
+
+<form asp-action="Create" method="post" asp-antiforgery="true" class="fuel-form-card" novalidate>
+    <partial name="_FuelTransactionForm" model="Model" />
+    <div class="fuel-form-actions">
+        <a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại</a>
+        <button class="btn btn-primary" type="submit" disabled="@(!canCreate)"><i class="bi bi-check2-circle"></i> Lưu giao dịch</button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fuel.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/fuel.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,115 @@
+@model FuelTransactionIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Quản lý nhiên liệu";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var vietnamOffset = TimeSpan.FromHours(7);
+    var successMessage = TempData["FuelSuccessMessage"]?.ToString();
+    var errorMessage = TempData["FuelErrorMessage"]?.ToString();
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    string NextSortDirection(string column) => Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+    string SortIcon(string column) => Model.SortBy != column ? "bi-arrow-down-up" : Model.SortDirection == "asc" ? "bi-arrow-up" : "bi-arrow-down";
+}
+
+<div class="fuel-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn"><ol class="breadcrumb fuel-breadcrumb"><li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li><li class="breadcrumb-item active">Nhiên liệu</li></ol></nav>
+        <h1>Quản lý nhiên liệu</h1>
+        <p>Theo dõi lượng nhiên liệu và chi phí theo phương tiện, tài xế.</p>
+    </div>
+    <a class="btn btn-primary fuel-primary-button" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm giao dịch</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+{
+    var isSuccess = !string.IsNullOrWhiteSpace(successMessage);
+    var message = isSuccess ? successMessage : errorMessage;
+    <div id="fuelFlashMessage" class="alert @(isSuccess ? "alert-success" : "alert-danger")" role="alert" data-type="@(isSuccess ? "success" : "error")" data-message="@message">@message</div>
+}
+
+<section class="fuel-filter-card" aria-label="Tìm kiếm và lọc nhiên liệu">
+    <form asp-action="Index" method="get" class="fuel-filter-form" id="fuelFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+        <div class="fuel-filter-field fuel-filter-search"><label asp-for="SearchTerm">Tìm kiếm</label><div class="fuel-input-icon-wrap"><i class="bi bi-search"></i><input asp-for="SearchTerm" class="form-control" placeholder="Mã xe, biển số, mã hoặc tên tài xế..." /></div></div>
+        <div class="fuel-filter-field"><label asp-for="VehicleId">Phương tiện</label><select asp-for="VehicleId" class="form-select"><option value="">Tất cả phương tiện</option>@foreach (var vehicle in Model.Vehicles) { <option value="@vehicle.Value">@vehicle.DisplayName</option> }</select></div>
+        <div class="fuel-filter-field"><label asp-for="DriverId">Tài xế</label><select asp-for="DriverId" class="form-select"><option value="">Tất cả tài xế</option>@foreach (var driver in Model.Drivers) { <option value="@driver.Value">@driver.DisplayName</option> }</select></div>
+        <div class="fuel-filter-field"><label asp-for="DateFrom">Từ ngày</label><input asp-for="DateFrom" class="form-control" type="date" /></div>
+        <div class="fuel-filter-field"><label asp-for="DateTo">Đến ngày</label><input asp-for="DateTo" class="form-control" type="date" /></div>
+        <div class="fuel-filter-field"><label asp-for="PageSize">Hiển thị</label><select asp-for="PageSize" class="form-select" id="fuelPageSize"><option value="10">10 dòng</option><option value="20">20 dòng</option><option value="50">50 dòng</option></select></div>
+        <div class="fuel-filter-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Áp dụng</button><a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i> Đặt lại</a></div>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.DateRangeError))
+    {
+        <p class="fuel-filter-error"><i class="bi bi-exclamation-circle"></i> @Model.DateRangeError</p>
+    }
+</section>
+
+<section class="fuel-table-card" aria-label="Danh sách giao dịch nhiên liệu">
+    <div class="fuel-table-heading"><div><h2>Danh sách giao dịch</h2><p>Tìm thấy <strong>@Model.TotalItems</strong> giao dịch phù hợp.</p></div><span><i class="bi bi-fuel-pump"></i></span></div>
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table fuel-table align-middle mb-0">
+                <thead><tr>
+                    <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="vehicle" asp-route-sortDirection="@NextSortDirection("vehicle")" asp-route-pageSize="@Model.PageSize">Phương tiện <i class="bi @SortIcon("vehicle")"></i></a></th>
+                    <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="driver" asp-route-sortDirection="@NextSortDirection("driver")" asp-route-pageSize="@Model.PageSize">Tài xế <i class="bi @SortIcon("driver")"></i></a></th>
+                    <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="liters" asp-route-sortDirection="@NextSortDirection("liters")" asp-route-pageSize="@Model.PageSize">Số lít <i class="bi @SortIcon("liters")"></i></a></th>
+                    <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="unitPrice" asp-route-sortDirection="@NextSortDirection("unitPrice")" asp-route-pageSize="@Model.PageSize">Đơn giá <i class="bi @SortIcon("unitPrice")"></i></a></th>
+                    <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="totalAmount" asp-route-sortDirection="@NextSortDirection("totalAmount")" asp-route-pageSize="@Model.PageSize">Thành tiền <i class="bi @SortIcon("totalAmount")"></i></a></th>
+                    <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="createdAt" asp-route-sortDirection="@NextSortDirection("createdAt")" asp-route-pageSize="@Model.PageSize">Ghi nhận <i class="bi @SortIcon("createdAt")"></i></a></th>
+                    <th class="text-end">Thao tác</th>
+                </tr></thead>
+                <tbody>
+                    @foreach (var transaction in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>@transaction.VehicleDisplayName</strong></td>
+                            <td>@transaction.DriverDisplayName</td>
+                            <td>@transaction.Liters.ToString("N2", viCulture) lít</td>
+                            <td>@transaction.UnitPrice.ToString("N0", viCulture) ₫</td>
+                            <td class="fuel-amount">@transaction.TotalAmount.ToString("N0", viCulture) ₫</td>
+                            <td>@transaction.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</td>
+                            <td><div class="fuel-row-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@transaction.Id" title="Chi tiết"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@transaction.Id" title="Chỉnh sửa"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@transaction.Id" method="post" asp-antiforgery="true" class="d-inline js-delete-fuel" data-transaction="#@transaction.Id"><button class="btn btn-sm btn-outline-danger" type="submit" title="Xóa"><i class="bi bi-trash"></i></button></form>
+                            </div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="fuel-table-footer">
+            <p>Hiển thị <strong>@Model.FirstItemNumber–@Model.LastItemNumber</strong> trong <strong>@Model.TotalItems</strong> giao dịch.</p>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang nhiên liệu"><ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize"><i class="bi bi-chevron-left"></i></a></li>
+                    @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.Page ? "active" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@pageNumber" asp-route-pageSize="@Model.PageSize">@pageNumber</a></li>
+                    }
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-vehicleId="@Model.VehicleId" asp-route-driverId="@Model.DriverId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize"><i class="bi bi-chevron-right"></i></a></li>
+                </ul></nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="fuel-empty-state"><span><i class="bi bi-fuel-pump"></i></span><h3>Chưa có giao dịch phù hợp</h3><p>Thử thay đổi bộ lọc hoặc tạo giao dịch nhiên liệu đầu tiên.</p><a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm giao dịch</a></div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/fuel.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/fuel.js" asp-append-version="true"></script>
+}

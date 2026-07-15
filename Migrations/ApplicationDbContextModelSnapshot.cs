@@ -530,6 +530,131 @@ namespace TransportLogisticsManagement.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TransportLogisticsManagement.Entities.FuelTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Liters")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DriverId", "CreatedAt")
+                        .HasDatabaseName("IX_FuelTransactions_DriverId_CreatedAt");
+
+                    b.HasIndex("VehicleId", "CreatedAt")
+                        .HasDatabaseName("IX_FuelTransactions_VehicleId_CreatedAt");
+
+                    b.ToTable("FuelTransactions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_FuelTransactions_Liters_Positive", "[Liters] > 0");
+
+                            t.HasCheckConstraint("CK_FuelTransactions_TotalAmount_Positive", "[TotalAmount] > 0");
+
+                            t.HasCheckConstraint("CK_FuelTransactions_UnitPrice_Positive", "[UnitPrice] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("TransportLogisticsManagement.Entities.MaintenanceRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Cost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("MaintenanceDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("MaintenanceType")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VehicleId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MaintenanceRecords_ActiveVehicle")
+                        .HasFilter("[IsDeleted] = 0 AND [Status] = N'InProgress'");
+
+                    b.HasIndex("Status", "MaintenanceDate")
+                        .HasDatabaseName("IX_MaintenanceRecords_Status_MaintenanceDate");
+
+                    b.HasIndex("VehicleId", "MaintenanceDate")
+                        .HasDatabaseName("IX_MaintenanceRecords_VehicleId_MaintenanceDate");
+
+                    b.ToTable("MaintenanceRecords", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MaintenanceRecords_Cost_NonNegative", "[Cost] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("TransportLogisticsManagement.Entities.TransportOrder", b =>
                 {
                     b.Property<int>("Id")
@@ -1059,6 +1184,36 @@ namespace TransportLogisticsManagement.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TransportLogisticsManagement.Entities.FuelTransaction", b =>
+                {
+                    b.HasOne("TransportLogisticsManagement.Entities.Driver", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransportLogisticsManagement.Entities.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Driver");
+
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("TransportLogisticsManagement.Entities.MaintenanceRecord", b =>
+                {
+                    b.HasOne("TransportLogisticsManagement.Entities.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("TransportLogisticsManagement.Entities.TransportOrder", b =>
