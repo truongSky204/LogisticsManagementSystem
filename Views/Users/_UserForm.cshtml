@@ -1,0 +1,117 @@
+@model TransportLogisticsManagement.ViewModels.Users.UserFormViewModel
+
+@{
+    var isCurrentUser = Model is EditUserViewModel { IsCurrentUser: true };
+}
+
+<div class="users-form-section">
+    <div class="users-section-heading">
+        <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span>
+        <div>
+            <h2>Thông tin tài khoản</h2>
+            <p>Thông tin định danh và liên hệ của người sử dụng.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="UserName" class="form-label required-label"></label>
+            <input asp-for="UserName"
+                   class="form-control js-trim-input"
+                   autocomplete="off"
+                   placeholder="VD: nguyenvana" />
+            <span asp-validation-for="UserName" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="FullName" class="form-label required-label"></label>
+            <input asp-for="FullName"
+                   class="form-control js-trim-input"
+                   autocomplete="name"
+                   placeholder="VD: Nguyễn Văn An" />
+            <span asp-validation-for="FullName" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label required-label"></label>
+            <div class="users-form-input-icon">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                <input asp-for="Email"
+                       class="form-control js-trim-input"
+                       autocomplete="email"
+                       placeholder="VD: nguyenvana@translog.vn" />
+            </div>
+            <span asp-validation-for="Email" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <div class="users-form-input-icon">
+                <i class="bi bi-telephone" aria-hidden="true"></i>
+                <input asp-for="PhoneNumber"
+                       class="form-control js-trim-input"
+                       autocomplete="tel"
+                       placeholder="VD: 0901234567" />
+            </div>
+            <span asp-validation-for="PhoneNumber" class="text-danger field-validation"></span>
+        </div>
+    </div>
+</div>
+
+<div class="users-form-section">
+    <div class="users-section-heading">
+        <span><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+        <div>
+            <h2>Vai trò và trạng thái</h2>
+            <p>Mỗi tài khoản được phân một vai trò trong hệ thống.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 align-items-start">
+        <div class="col-md-6">
+            <label asp-for="RoleName" class="form-label required-label"></label>
+            <select asp-for="RoleName"
+                    class="form-select"
+                    disabled="@isCurrentUser"
+                    aria-disabled="@isCurrentUser.ToString().ToLowerInvariant()">
+                <option value="">-- Chọn vai trò --</option>
+                @foreach (var role in Model.RoleOptions)
+                {
+                    <option value="@role.Name">@role.DisplayName</option>
+                }
+            </select>
+            @if (isCurrentUser)
+            {
+                <input type="hidden" name="RoleName" value="@Model.RoleName" />
+            }
+            <span asp-validation-for="RoleName" class="text-danger field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label d-block">Trạng thái tài khoản</label>
+            <div class="users-switch-card">
+                <div>
+                    <strong>Cho phép đăng nhập</strong>
+                    <small>Tắt tùy chọn này để ngừng hoạt động tài khoản.</small>
+                </div>
+                <div class="form-check form-switch">
+                    @if (isCurrentUser)
+                    {
+                        <input class="form-check-input"
+                               id="IsActive"
+                               type="checkbox"
+                               role="switch"
+                               checked="@(Model.IsActive ? "checked" : null)"
+                               disabled
+                               aria-disabled="true" />
+                        <input type="hidden"
+                               name="IsActive"
+                               value="@(Model.IsActive ? "true" : "false")" />
+                    }
+                    else
+                    {
+                        <input asp-for="IsActive" class="form-check-input" role="switch" />
+                    }
+                    <label asp-for="IsActive" class="visually-hidden"></label>
+                </div>
+            </div>
+            <span asp-validation-for="IsActive" class="text-danger field-validation"></span>
+        </div>
+    </div>
+</div>

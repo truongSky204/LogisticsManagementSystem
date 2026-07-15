@@ -1,0 +1,19 @@
+@model TransportLogisticsManagement.ViewModels.Users.AccessDeniedViewModel
+
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<section class="access-denied-card">
+    <span class="access-denied-code">403</span>
+    <span class="access-denied-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+    <h1>Không có quyền truy cập</h1>
+    <p>Tài khoản của bạn không được phép sử dụng chức năng này. Vui lòng liên hệ quản trị viên nếu cần hỗ trợ.</p>
+    <a class="btn btn-primary" asp-controller="Dashboard" asp-action="Index">
+        <i class="bi bi-house-door" aria-hidden="true"></i> Về Dashboard
+    </a>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
+}

@@ -1,0 +1,57 @@
+@model TransportLogisticsManagement.ViewModels.Users.EditUserViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa người dùng";
+}
+
+<div class="users-page-heading users-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb users-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Người dùng</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+            </ol>
+        </nav>
+        <h1>Chỉnh sửa người dùng</h1>
+        <p>Cập nhật thông tin cho tài khoản <strong>@Model.UserName</strong>.</p>
+    </div>
+</div>
+
+<form asp-action="Edit"
+      asp-route-id="@Model.Id"
+      method="post"
+      asp-antiforgery="true"
+      class="users-form-card"
+      novalidate>
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
+
+    <partial name="_UserForm" model="Model" />
+
+    @if (Model.IsCurrentUser)
+    {
+        <div class="users-inline-notice">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Bạn đang chỉnh sửa tài khoản của chính mình. Hệ thống sẽ không cho phép đổi vai trò hoặc ngừng hoạt động tài khoản này.
+        </div>
+    }
+
+    <div class="users-form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu thay đổi
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/users.js" asp-append-version="true"></script>
+}

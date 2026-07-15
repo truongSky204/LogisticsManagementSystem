@@ -1,0 +1,113 @@
+@model TransportLogisticsManagement.ViewModels.Users.AssignRoleViewModel
+
+@{
+    ViewData["Title"] = "Phân quyền người dùng";
+}
+
+<div class="users-page-heading users-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb users-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Người dùng</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Phân quyền</li>
+            </ol>
+        </nav>
+        <h1>Phân quyền người dùng</h1>
+        <p>Chọn vai trò phù hợp cho tài khoản <strong>@Model.UserName</strong>.</p>
+    </div>
+</div>
+
+<div class="role-page-grid">
+    <section class="users-form-card">
+        <form asp-action="AssignRole"
+              asp-route-id="@Model.UserId"
+              method="post"
+              asp-antiforgery="true"
+              novalidate>
+            <input asp-for="UserId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
+
+            <div class="users-form-section">
+                <div class="users-section-heading">
+                    <span><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+                    <div>
+                        <h2>Chọn vai trò</h2>
+                        <p>Mỗi tài khoản chỉ có một vai trò tại một thời điểm.</p>
+                    </div>
+                </div>
+
+                <div class="role-user-summary">
+                    <span><i class="bi bi-person" aria-hidden="true"></i></span>
+                    <div>
+                        <strong>@Model.FullName</strong>
+                        <small>@@@Model.UserName · Hiện tại: @Model.CurrentRoleDisplayName</small>
+                    </div>
+                </div>
+
+                <fieldset class="role-option-list">
+                    <legend class="form-label required-label">Vai trò mới</legend>
+                    @{ var roleIndex = 0; }
+                    @foreach (var role in Model.RoleOptions)
+                    {
+                        var optionId = $"role-{roleIndex++}";
+                        <label class="role-option" for="@optionId">
+                            <input asp-for="RoleName"
+                                   class="form-check-input"
+                                   type="radio"
+                                   id="@optionId"
+                                   value="@role.Name" />
+                            <span class="role-option-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+                            <span>
+                                <strong>@role.DisplayName</strong>
+                                <small>@RoleDescription(role.Name)</small>
+                            </span>
+                        </label>
+                    }
+                </fieldset>
+                <span asp-validation-for="RoleName" class="text-danger field-validation"></span>
+            </div>
+
+            <div class="users-form-actions">
+                <a class="btn btn-light" asp-action="Details" asp-route-id="@Model.UserId">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+                </a>
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i> Lưu quyền truy cập
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="role-guidance-card">
+        <span><i class="bi bi-info-circle" aria-hidden="true"></i></span>
+        <h2>Lưu ý phân quyền</h2>
+        <p>Thay đổi vai trò sẽ áp dụng cho lần truy cập tiếp theo của người dùng.</p>
+        <ul>
+            <li>Chỉ cấp quyền cần thiết cho công việc.</li>
+            <li>Kiểm tra kỹ trước khi cấp quyền Admin.</li>
+            <li>Không chia sẻ tài khoản giữa nhiều người.</li>
+        </ul>
+    </aside>
+</div>
+
+@functions {
+    private static string RoleDescription(string roleName) => roleName switch
+    {
+        "Admin" => "Toàn quyền quản trị hệ thống.",
+        "Điều phối" => "Điều phối xe, tài xế và đơn vận chuyển.",
+        "Kho" => "Quản lý hoạt động kho hàng.",
+        "Kế toán" => "Quản lý thanh toán và nghiệp vụ kế toán.",
+        "Tài xế" => "Xem các chuyến đi được phân công.",
+        _ => "Quyền truy cập theo vai trò được chỉ định."
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/users.js" asp-append-version="true"></script>
+}

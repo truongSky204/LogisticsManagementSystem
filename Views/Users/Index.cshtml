@@ -1,0 +1,365 @@
+@model TransportLogisticsManagement.ViewModels.Users.UserIndexViewModel
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    var vietnamOffset = TimeSpan.FromHours(7);
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc"
+                ? "bi-arrow-up"
+                : "bi-arrow-down";
+
+    string? AriaSort(string column) =>
+        Model.SortBy != column
+            ? null
+            : Model.SortDirection == "asc" ? "ascending" : "descending";
+
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    var successMessage = TempData["UserSuccessMessage"]?.ToString();
+    var errorMessage = TempData["UserErrorMessage"]?.ToString();
+}
+
+<div class="users-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb users-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Người dùng</li>
+            </ol>
+        </nav>
+        <h1>Quản lý người dùng</h1>
+        <p>Quản lý tài khoản, trạng thái truy cập và vai trò trong hệ thống.</p>
+    </div>
+    <a class="btn btn-primary users-primary-button" asp-action="Create">
+        <i class="bi bi-person-plus" aria-hidden="true"></i>
+        Thêm người dùng
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div id="userFlashMessage"
+         class="alert alert-success d-flex align-items-center"
+         role="alert"
+         data-type="success"
+         data-message="@successMessage">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span>@successMessage</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="userFlashMessage"
+         class="alert alert-danger d-flex align-items-center"
+         role="alert"
+         data-type="error"
+         data-message="@errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+<section class="users-filter-card" aria-label="Tìm kiếm và lọc người dùng">
+    <form asp-action="Index" method="get" class="users-filter-form" id="userFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+
+        <div class="users-filter-field users-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="users-input-icon-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Tên đăng nhập, họ tên hoặc email..."
+                       autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="users-filter-field">
+            <label asp-for="RoleName">Vai trò</label>
+            <select asp-for="RoleName" class="form-select">
+                <option value="">Tất cả vai trò</option>
+                @foreach (var role in Model.Roles)
+                {
+                    <option value="@role.Name">@role.DisplayName</option>
+                }
+            </select>
+        </div>
+
+        <div class="users-filter-field">
+            <label asp-for="IsActive">Trạng thái</label>
+            <select asp-for="IsActive" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="true">Hoạt động</option>
+                <option value="false">Ngừng hoạt động</option>
+            </select>
+        </div>
+
+        <div class="users-filter-field users-filter-page-size">
+            <label asp-for="PageSize">Hiển thị</label>
+            <select asp-for="PageSize" class="form-select" id="userPageSize">
+                <option value="10">10 dòng</option>
+                <option value="20">20 dòng</option>
+                <option value="50">50 dòng</option>
+            </select>
+        </div>
+
+        <div class="users-filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel" aria-hidden="true"></i> Áp dụng
+            </button>
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Đặt lại
+            </a>
+        </div>
+    </form>
+</section>
+
+<section class="users-table-card" aria-label="Danh sách người dùng">
+    <div class="users-table-heading">
+        <div>
+            <h2>Danh sách tài khoản</h2>
+            <p>Tìm thấy <strong>@Model.TotalItems</strong> tài khoản phù hợp.</p>
+        </div>
+        <span class="users-table-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table users-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@AriaSort("fullName")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-roleName="@Model.RoleName"
+                               asp-route-isActive="@Model.IsActive"
+                               asp-route-sortBy="fullName"
+                               asp-route-sortDirection="@NextSortDirection("fullName")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Người dùng <i class="bi @SortIcon("fullName")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("userName")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-roleName="@Model.RoleName"
+                               asp-route-isActive="@Model.IsActive"
+                               asp-route-sortBy="userName"
+                               asp-route-sortDirection="@NextSortDirection("userName")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Tên đăng nhập <i class="bi @SortIcon("userName")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("email")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-roleName="@Model.RoleName"
+                               asp-route-isActive="@Model.IsActive"
+                               asp-route-sortBy="email"
+                               asp-route-sortDirection="@NextSortDirection("email")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Liên hệ <i class="bi @SortIcon("email")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("role")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-roleName="@Model.RoleName"
+                               asp-route-isActive="@Model.IsActive"
+                               asp-route-sortBy="role"
+                               asp-route-sortDirection="@NextSortDirection("role")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Vai trò <i class="bi @SortIcon("role")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("isActive")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-roleName="@Model.RoleName"
+                               asp-route-isActive="@Model.IsActive"
+                               asp-route-sortBy="isActive"
+                               asp-route-sortDirection="@NextSortDirection("isActive")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Trạng thái <i class="bi @SortIcon("isActive")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("createdAt")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-roleName="@Model.RoleName"
+                               asp-route-isActive="@Model.IsActive"
+                               asp-route-sortBy="createdAt"
+                               asp-route-sortDirection="@NextSortDirection("createdAt")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Ngày tạo <i class="bi @SortIcon("createdAt")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Thao tác</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Items)
+                    {
+                        var initials = string.Concat(
+                            user.FullName
+                                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                .TakeLast(2)
+                                .Select(part => char.ToUpperInvariant(part[0])));
+
+                        <tr>
+                            <td>
+                                <div class="users-identity-cell">
+                                    <span class="users-list-avatar" aria-hidden="true">@initials</span>
+                                    <div>
+                                        <a asp-action="Details" asp-route-id="@user.Id">@user.FullName</a>
+                                        @if (user.IsCurrentUser)
+                                        {
+                                            <small>Tài khoản của bạn</small>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="users-username">@user.UserName</span></td>
+                            <td>
+                                <div class="users-contact-cell">
+                                    <span>@user.Email</span>
+                                    <small>@(user.PhoneNumber ?? "Chưa cập nhật SĐT")</small>
+                                </div>
+                            </td>
+                            <td><span class="user-role-badge"><i class="bi bi-person-badge"></i>@user.RoleDisplayName</span></td>
+                            <td><span class="user-status-badge @user.StatusCssClass"><i></i>@user.StatusDisplayName</span></td>
+                            <td><time datetime="@user.CreatedAt.ToString("O")">@user.CreatedAt.ToOffset(vietnamOffset).ToString("dd/MM/yyyy")</time></td>
+                            <td>
+                                <div class="users-table-actions">
+                                    <a class="users-action-button users-action-details"
+                                       asp-action="Details"
+                                       asp-route-id="@user.Id"
+                                       title="Xem chi tiết"
+                                       aria-label="Xem chi tiết tài khoản @user.UserName">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="users-action-button users-action-edit"
+                                       asp-action="Edit"
+                                       asp-route-id="@user.Id"
+                                       title="Chỉnh sửa"
+                                       aria-label="Chỉnh sửa tài khoản @user.UserName">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    @if (!user.IsCurrentUser)
+                                    {
+                                        <a class="users-action-button users-action-role"
+                                           asp-action="AssignRole"
+                                           asp-route-id="@user.Id"
+                                           title="Phân quyền"
+                                           aria-label="Phân quyền tài khoản @user.UserName">
+                                            <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                                        </a>
+                                    }
+                                    <form asp-action="ToggleStatus"
+                                          asp-route-id="@user.Id"
+                                          method="post"
+                                          asp-antiforgery="true"
+                                          class="d-inline js-toggle-user-status"
+                                          data-user="@user.UserName"
+                                          data-active="@user.IsActive.ToString().ToLowerInvariant()">
+                                        <input type="hidden"
+                                               name="isActive"
+                                               value="@((!user.IsActive).ToString().ToLowerInvariant())" />
+                                        <button class="users-action-button @(user.IsActive ? "users-action-disable" : "users-action-enable")"
+                                                type="submit"
+                                                title="@(user.IsActive ? "Ngừng hoạt động" : "Kích hoạt")"
+                                                aria-label="@(user.IsActive ? "Ngừng hoạt động" : "Kích hoạt") tài khoản @user.UserName"
+                                                disabled="@user.IsCurrentUser">
+                                            <i class="bi @(user.IsActive ? "bi-person-slash" : "bi-person-check")" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="users-pagination">
+            <span>Hiển thị <strong>@Model.FirstItemNumber-@Model.LastItemNumber</strong> trong @Model.TotalItems tài khoản</span>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang người dùng">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : null)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-roleName="@Model.RoleName"
+                               asp-route-isActive="@Model.IsActive"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-sortDirection="@Model.SortDirection"
+                               asp-route-page="@(Model.Page - 1)"
+                               asp-route-pageSize="@Model.PageSize"
+                               aria-disabled="@(Model.Page <= 1 ? "true" : null)"
+                               tabindex="@(Model.Page <= 1 ? "-1" : null)"
+                               aria-label="Trang trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                        </li>
+                        @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : null)">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-roleName="@Model.RoleName"
+                                   asp-route-isActive="@Model.IsActive"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-page="@pageNumber"
+                                   asp-route-pageSize="@Model.PageSize">@pageNumber</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-roleName="@Model.RoleName"
+                               asp-route-isActive="@Model.IsActive"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-sortDirection="@Model.SortDirection"
+                               asp-route-page="@(Model.Page + 1)"
+                               asp-route-pageSize="@Model.PageSize"
+                               aria-disabled="@(Model.Page >= Model.TotalPages ? "true" : null)"
+                               tabindex="@(Model.Page >= Model.TotalPages ? "-1" : null)"
+                               aria-label="Trang sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="users-empty-state">
+            <span><i class="bi bi-person-x" aria-hidden="true"></i></span>
+            <h2>Không tìm thấy tài khoản</h2>
+            <p>Hãy thử thay đổi từ khóa hoặc điều kiện lọc.</p>
+            <a class="btn btn-light" asp-action="Index">Xóa bộ lọc</a>
+        </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/users.js" asp-append-version="true"></script>
+}

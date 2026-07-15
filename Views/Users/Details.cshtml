@@ -1,0 +1,139 @@
+@model TransportLogisticsManagement.ViewModels.Users.UserDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết người dùng";
+    var vietnamOffset = TimeSpan.FromHours(7);
+    var initials = string.Concat(
+        Model.FullName
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .TakeLast(2)
+            .Select(part => char.ToUpperInvariant(part[0])));
+    var successMessage = TempData["UserSuccessMessage"]?.ToString();
+    var errorMessage = TempData["UserErrorMessage"]?.ToString();
+}
+
+<div class="users-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb users-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Người dùng</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <h1>Chi tiết người dùng</h1>
+        <p>Thông tin tài khoản và quyền truy cập hiện tại.</p>
+    </div>
+    <div class="users-heading-actions">
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Chỉnh sửa
+        </a>
+        @if (!Model.IsCurrentUser)
+        {
+            <a class="btn btn-info" asp-action="AssignRole" asp-route-id="@Model.Id">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i> Phân quyền
+            </a>
+            <form asp-action="ToggleStatus"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  asp-antiforgery="true"
+                  class="d-inline js-toggle-user-status"
+                  data-user="@Model.UserName"
+                  data-active="@Model.IsActive.ToString().ToLowerInvariant()">
+                <input type="hidden"
+                       name="isActive"
+                       value="@((!Model.IsActive).ToString().ToLowerInvariant())" />
+                <button class="btn @(Model.IsActive ? "btn-outline-danger" : "btn-outline-success")" type="submit">
+                    <i class="bi @(Model.IsActive ? "bi-person-slash" : "bi-person-check")" aria-hidden="true"></i>
+                    @(Model.IsActive ? "Ngừng hoạt động" : "Kích hoạt")
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div id="userFlashMessage"
+         class="alert alert-success d-flex align-items-center"
+         role="alert"
+         data-type="success"
+         data-message="@successMessage">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span>@successMessage</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="userFlashMessage"
+         class="alert alert-danger d-flex align-items-center"
+         role="alert"
+         data-type="error"
+         data-message="@errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+<div class="user-details-grid">
+    <section class="user-profile-card">
+        <span class="user-profile-avatar" aria-hidden="true">@initials</span>
+        <span class="user-status-badge @Model.StatusCssClass"><i></i>@Model.StatusDisplayName</span>
+        <h2>@Model.FullName</h2>
+        <p>@@@Model.UserName</p>
+        <span class="user-role-badge"><i class="bi bi-person-badge" aria-hidden="true"></i>@Model.RoleDisplayName</span>
+        @if (Model.IsCurrentUser)
+        {
+            <small class="current-user-label"><i class="bi bi-person-check"></i>Tài khoản của bạn</small>
+        }
+    </section>
+
+    <section class="user-details-card">
+        <div class="users-section-heading">
+            <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span>
+            <div>
+                <h2>Thông tin liên hệ</h2>
+                <p>Thông tin nhận diện của người sử dụng.</p>
+            </div>
+        </div>
+        <dl class="user-details-list">
+            <div><dt>Họ và tên</dt><dd>@Model.FullName</dd></div>
+            <div><dt>Tên đăng nhập</dt><dd>@Model.UserName</dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:@Model.Email">@Model.Email</a></dd></div>
+            <div><dt>Số điện thoại</dt><dd>@(Model.PhoneNumber ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+
+    <section class="user-details-card">
+        <div class="users-section-heading">
+            <span><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+            <div>
+                <h2>Quyền truy cập</h2>
+                <p>Vai trò và trạng thái của tài khoản.</p>
+            </div>
+        </div>
+        <dl class="user-details-list">
+            <div><dt>Vai trò</dt><dd><span class="user-role-badge">@Model.RoleDisplayName</span></dd></div>
+            <div><dt>Trạng thái</dt><dd><span class="user-status-badge @Model.StatusCssClass"><i></i>@Model.StatusDisplayName</span></dd></div>
+            <div><dt>Ngày tạo</dt><dd><time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm, dd/MM/yyyy")</time></dd></div>
+            <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm, dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+</div>
+
+<div class="users-details-footer">
+    <a class="btn btn-light" asp-action="Index">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách
+    </a>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/users.js" asp-append-version="true"></script>
+}

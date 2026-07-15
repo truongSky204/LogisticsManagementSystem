@@ -1,0 +1,88 @@
+@model TransportLogisticsManagement.ViewModels.Users.CreateUserViewModel
+
+@{
+    ViewData["Title"] = "Thêm người dùng";
+}
+
+<div class="users-page-heading users-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb users-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Người dùng</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thêm mới</li>
+            </ol>
+        </nav>
+        <h1>Thêm người dùng</h1>
+        <p>Tạo tài khoản và cấp vai trò phù hợp cho người sử dụng.</p>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" asp-antiforgery="true" class="users-form-card" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
+
+    <partial name="_UserForm" model="Model" />
+
+    <div class="users-form-section">
+        <div class="users-section-heading">
+            <span><i class="bi bi-key" aria-hidden="true"></i></span>
+            <div>
+                <h2>Mật khẩu ban đầu</h2>
+                <p>Người dùng có thể đổi mật khẩu sau khi đăng nhập.</p>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label required-label"></label>
+                <div class="form-password-wrap">
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                    <button type="button"
+                            class="password-toggle"
+                            data-password-toggle="Password"
+                            aria-label="Hiển thị mật khẩu"
+                            aria-pressed="false">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger field-validation"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmPassword" class="form-label required-label"></label>
+                <div class="form-password-wrap">
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <button type="button"
+                            class="password-toggle"
+                            data-password-toggle="ConfirmPassword"
+                            aria-label="Hiển thị mật khẩu xác nhận"
+                            aria-pressed="false">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger field-validation"></span>
+            </div>
+        </div>
+        <div class="password-requirement-note">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.
+        </div>
+    </div>
+
+    <div class="users-form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-person-check" aria-hidden="true"></i> Tạo tài khoản
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/users.js" asp-append-version="true"></script>
+}
