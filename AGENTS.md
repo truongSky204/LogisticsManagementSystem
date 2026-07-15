@@ -89,7 +89,6 @@ Sau mỗi lần hoàn thành chức năng:
 2. Chạy dotnet build
 3. Sửa toàn bộ lỗi build
 4. Báo cáo các file đã thay đổi
-5. Không sửa các module không liên quan
 
 ---
 

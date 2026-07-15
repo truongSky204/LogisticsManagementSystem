@@ -1,0 +1,792 @@
+.transport-orders-page-heading {
+    align-items: flex-end;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.transport-orders-page-heading h1 {
+    color: #25364a;
+    font-size: clamp(1.55rem, 2vw, 2rem);
+    font-weight: 700;
+    margin-bottom: .35rem;
+}
+
+.transport-orders-page-heading p,
+.transport-orders-table-heading p,
+.transport-orders-section-heading p,
+.transport-orders-card-heading p {
+    color: #6c7a89;
+    margin-bottom: 0;
+}
+
+.transport-orders-breadcrumb {
+    font-size: .85rem;
+    margin-bottom: .55rem;
+}
+
+.transport-orders-breadcrumb a {
+    color: #577084;
+    text-decoration: none;
+}
+
+.transport-orders-primary-button,
+.transport-orders-heading-actions .btn {
+    white-space: nowrap;
+}
+
+.transport-orders-filter-card,
+.transport-orders-table-card,
+.transport-orders-form-card,
+.transport-orders-timeline-card,
+.transport-orders-route-card,
+.transport-orders-info-card {
+    background: #fff;
+    border: 1px solid #e7edf3;
+    border-radius: 1rem;
+    box-shadow: 0 .25rem 1rem rgba(32, 55, 79, .06);
+}
+
+.transport-orders-filter-card {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+}
+
+.transport-orders-filter-form {
+    align-items: flex-end;
+    display: grid;
+    gap: .85rem;
+    grid-template-columns: minmax(15rem, 1.4fr) repeat(2, minmax(10rem, .8fr)) repeat(2, minmax(9rem, .65fr)) 7.5rem;
+}
+
+.transport-orders-filter-field label {
+    color: #4d5e70;
+    display: block;
+    font-size: .78rem;
+    font-weight: 600;
+    margin-bottom: .35rem;
+}
+
+.transport-orders-input-icon-wrap,
+.transport-orders-location-input {
+    position: relative;
+}
+
+.transport-orders-input-icon-wrap > i,
+.transport-orders-location-input > i {
+    color: #718096;
+    left: .85rem;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+}
+
+.transport-orders-input-icon-wrap .form-control,
+.transport-orders-location-input .form-control {
+    padding-left: 2.45rem;
+}
+
+.transport-orders-filter-actions {
+    display: flex;
+    gap: .5rem;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+}
+
+.transport-orders-filter-error {
+    color: #dc3545;
+    font-size: .8rem;
+    margin: .75rem 0 0;
+}
+
+.transport-orders-table-card,
+.transport-orders-form-card {
+    overflow: hidden;
+}
+
+.transport-orders-table-heading {
+    align-items: center;
+    border-bottom: 1px solid #edf1f5;
+    display: flex;
+    justify-content: space-between;
+    padding: 1.15rem 1.25rem;
+}
+
+.transport-orders-table-heading h2 {
+    color: #2d3f52;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: .2rem;
+}
+
+.transport-orders-table-icon {
+    align-items: center;
+    background: #eaf2ff;
+    border-radius: .75rem;
+    color: #326fd1;
+    display: inline-flex;
+    font-size: 1.25rem;
+    height: 2.75rem;
+    justify-content: center;
+    width: 2.75rem;
+}
+
+.transport-orders-table {
+    min-width: 1380px;
+}
+
+.transport-orders-table th {
+    background: #f7f9fc;
+    border-bottom-color: #e8edf2;
+    color: #526274;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    padding: .85rem .8rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.transport-orders-table th a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.transport-orders-table th a:hover {
+    color: var(--bs-primary);
+}
+
+.transport-orders-table td {
+    border-bottom-color: #edf1f5;
+    color: #526274;
+    font-size: .82rem;
+    padding: .85rem .8rem;
+}
+
+.transport-orders-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.transport-orders-code-cell,
+.transport-orders-route-cell {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.transport-orders-code-cell strong,
+.transport-orders-customer {
+    color: #2f4255;
+}
+
+.transport-orders-code-cell small,
+.transport-orders-route-cell small {
+    color: #8693a0;
+    font-size: .72rem;
+}
+
+.transport-orders-route-cell {
+    max-width: 18rem;
+    min-width: 14rem;
+}
+
+.transport-orders-route-cell span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.transport-orders-route-cell i {
+    font-size: .55rem;
+    margin-right: .25rem;
+}
+
+.route-dot-pickup {
+    color: #198754;
+}
+
+.route-dot-delivery {
+    color: #dc3545;
+}
+
+.transport-orders-assignment {
+    display: inline-block;
+    max-width: 13rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.transport-orders-assignment i {
+    color: #547391;
+    margin-right: .2rem;
+}
+
+.transport-order-status,
+.transport-order-payment {
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: .35rem .65rem;
+    white-space: nowrap;
+}
+
+.order-status-warning,
+.payment-status-warning {
+    background: #fff4d6;
+    color: #9a6500;
+}
+
+.order-status-primary {
+    background: #e8f0ff;
+    color: #285fbd;
+}
+
+.order-status-secondary,
+.payment-status-secondary {
+    background: #eef1f4;
+    color: #596879;
+}
+
+.order-status-info {
+    background: #e4f4fb;
+    color: #14789f;
+}
+
+.order-status-success,
+.payment-status-success {
+    background: #e4f6ed;
+    color: #137347;
+}
+
+.order-status-danger,
+.payment-status-danger {
+    background: #fde9eb;
+    color: #b52a38;
+}
+
+.transport-orders-row-actions {
+    display: flex;
+    gap: .3rem;
+    justify-content: flex-end;
+    white-space: nowrap;
+}
+
+.transport-orders-row-actions .btn {
+    align-items: center;
+    display: inline-flex;
+    height: 2rem;
+    justify-content: center;
+    padding: 0;
+    width: 2rem;
+}
+
+.transport-orders-table-footer {
+    align-items: center;
+    border-top: 1px solid #edf1f5;
+    display: flex;
+    justify-content: space-between;
+    padding: .9rem 1.25rem;
+}
+
+.transport-orders-table-footer p {
+    color: #6c7a89;
+    font-size: .82rem;
+    margin: 0;
+}
+
+.transport-orders-empty-state {
+    padding: 3.5rem 1rem;
+    text-align: center;
+}
+
+.transport-orders-empty-state > span {
+    align-items: center;
+    background: #eaf2ff;
+    border-radius: 50%;
+    color: #326fd1;
+    display: inline-flex;
+    font-size: 2rem;
+    height: 4.5rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+    width: 4.5rem;
+}
+
+.transport-orders-empty-state h3 {
+    color: #33475b;
+    font-size: 1.1rem;
+}
+
+.transport-orders-empty-state p {
+    color: #718093;
+}
+
+.transport-orders-form-heading {
+    align-items: flex-start;
+}
+
+.transport-orders-form-section {
+    padding: 1.5rem;
+}
+
+.transport-orders-form-section + .transport-orders-form-section {
+    border-top: 1px solid #edf1f5;
+}
+
+.transport-orders-section-heading,
+.transport-orders-card-heading {
+    align-items: flex-start;
+    display: flex;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
+}
+
+.transport-orders-section-heading > span,
+.transport-orders-card-heading > span {
+    align-items: center;
+    background: #eaf2ff;
+    border-radius: .65rem;
+    color: #326fd1;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 2.4rem;
+    justify-content: center;
+    width: 2.4rem;
+}
+
+.transport-orders-section-heading h2,
+.transport-orders-card-heading h2 {
+    color: #33475b;
+    font-size: 1rem;
+    font-weight: 700;
+    margin: .05rem 0 .15rem;
+}
+
+.transport-orders-section-heading p,
+.transport-orders-card-heading p {
+    font-size: .82rem;
+}
+
+.transport-orders-required-label::after {
+    color: #dc3545;
+    content: " *";
+}
+
+.transport-orders-field-validation {
+    display: block;
+    font-size: .78rem;
+    margin-top: .35rem;
+}
+
+.transport-orders-validation-summary.validation-summary-valid {
+    display: none;
+}
+
+.transport-orders-validation-summary {
+    margin: 1.25rem 1.5rem 0;
+}
+
+.transport-orders-validation-summary ul {
+    margin-bottom: 0;
+}
+
+.location-pickup > i {
+    color: #198754;
+}
+
+.location-delivery > i {
+    color: #dc3545;
+}
+
+.transport-orders-initial-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.transport-orders-initial-status span {
+    background: #f3f6fa;
+    border-radius: .65rem;
+    color: #4d6073;
+    font-size: .84rem;
+    font-weight: 600;
+    padding: .7rem .9rem;
+}
+
+.transport-orders-form-actions {
+    align-items: center;
+    background: #f8fafc;
+    border-top: 1px solid #edf1f5;
+    display: flex;
+    gap: .75rem;
+    justify-content: flex-end;
+    padding: 1rem 1.5rem;
+}
+
+.transport-orders-availability-alert,
+.transport-orders-cancelled-alert {
+    align-items: flex-start;
+    display: flex;
+    gap: .7rem;
+}
+
+.transport-orders-availability-alert span {
+    display: block;
+    margin-top: .2rem;
+}
+
+.transport-orders-title-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.transport-orders-title-row h1 {
+    margin-bottom: 0;
+}
+
+.transport-orders-heading-actions {
+    display: flex;
+    gap: .55rem;
+}
+
+.transport-orders-timeline-card,
+.transport-orders-route-card,
+.transport-orders-info-card {
+    padding: 1.5rem;
+}
+
+.transport-orders-timeline-card {
+    margin-bottom: 1.25rem;
+}
+
+.transport-orders-timeline {
+    counter-reset: timeline;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+}
+
+.transport-orders-timeline li {
+    align-items: center;
+    color: #8995a3;
+    display: flex;
+    flex-direction: column;
+    font-size: .78rem;
+    gap: .55rem;
+    position: relative;
+    text-align: center;
+}
+
+.transport-orders-timeline li::before,
+.transport-orders-timeline li::after {
+    border-top: 3px solid #e1e7ed;
+    content: "";
+    position: absolute;
+    top: 1.15rem;
+    width: 50%;
+    z-index: 0;
+}
+
+.transport-orders-timeline li::before {
+    left: 0;
+}
+
+.transport-orders-timeline li::after {
+    right: 0;
+}
+
+.transport-orders-timeline li:first-child::before,
+.transport-orders-timeline li:last-child::after {
+    display: none;
+}
+
+.transport-orders-timeline .timeline-marker {
+    align-items: center;
+    background: #f1f4f7;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #e1e7ed;
+    display: inline-flex;
+    font-size: 1rem;
+    height: 2.3rem;
+    justify-content: center;
+    position: relative;
+    width: 2.3rem;
+    z-index: 1;
+}
+
+.transport-orders-timeline li.is-completed,
+.transport-orders-timeline li.is-current {
+    color: #285fbd;
+}
+
+.transport-orders-timeline li.is-completed::before,
+.transport-orders-timeline li.is-completed::after,
+.transport-orders-timeline li.is-current::before {
+    border-color: #5b8ee0;
+}
+
+.transport-orders-timeline li.is-completed .timeline-marker,
+.transport-orders-timeline li.is-current .timeline-marker {
+    background: #326fd1;
+    box-shadow: 0 0 0 2px #85a9e5;
+    color: #fff;
+}
+
+.transport-orders-timeline li.is-current .timeline-marker {
+    box-shadow: 0 0 0 3px #b9cff1, 0 0 0 7px #eaf2ff;
+}
+
+.transport-orders-route-card {
+    align-items: center;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(12rem, 1fr) minmax(8rem, 1fr) minmax(12rem, 1fr);
+    margin-bottom: 1.25rem;
+}
+
+.transport-orders-route-place {
+    align-items: center;
+    display: flex;
+    gap: .8rem;
+}
+
+.transport-orders-route-place > span {
+    align-items: center;
+    border-radius: 50%;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 2.8rem;
+    justify-content: center;
+    width: 2.8rem;
+}
+
+.route-pickup > span {
+    background: #e6f7ef;
+    color: #198754;
+}
+
+.route-delivery {
+    justify-content: flex-end;
+}
+
+.route-delivery > span {
+    background: #ffeded;
+    color: #dc3545;
+}
+
+.transport-orders-route-place small {
+    color: #7b8998;
+    display: block;
+    font-size: .75rem;
+}
+
+.transport-orders-route-place strong {
+    color: #2f4255;
+    display: block;
+}
+
+.transport-orders-route-line {
+    align-items: center;
+    color: #547391;
+    display: flex;
+    gap: .45rem;
+}
+
+.transport-orders-route-line span {
+    border-top: 2px dashed #b6c6d5;
+    flex: 1;
+}
+
+.transport-orders-route-line i {
+    font-size: 1.35rem;
+}
+
+.transport-orders-detail-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.transport-orders-info-card dl {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+}
+
+.transport-orders-info-card dl > div {
+    align-items: start;
+    background: #f8fafc;
+    border-radius: .65rem;
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: minmax(8rem, .7fr) minmax(0, 1.3fr);
+    padding: .75rem .9rem;
+}
+
+.transport-orders-info-card dt {
+    color: #7b8998;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.transport-orders-info-card dd {
+    color: #33475b;
+    font-size: .84rem;
+    font-weight: 600;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.transport-orders-details-footer {
+    margin-top: 1.25rem;
+}
+
+@media (max-width: 1199.98px) {
+    .transport-orders-filter-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .transport-orders-filter-search {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .transport-orders-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .transport-orders-route-card {
+        grid-template-columns: 1fr;
+    }
+
+    .transport-orders-route-line {
+        margin: 0 1.4rem;
+        transform: rotate(90deg);
+    }
+
+    .route-delivery {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .transport-orders-page-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .transport-orders-heading-actions,
+    .transport-orders-primary-button {
+        width: 100%;
+    }
+
+    .transport-orders-heading-actions .btn,
+    .transport-orders-primary-button {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .transport-orders-primary-button {
+        align-items: center;
+        display: flex;
+    }
+
+    .transport-orders-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .transport-orders-timeline {
+        gap: 1rem;
+        grid-template-columns: 1fr;
+        margin-left: .35rem;
+    }
+
+    .transport-orders-timeline li {
+        align-items: center;
+        flex-direction: row;
+        text-align: left;
+    }
+
+    .transport-orders-timeline li::before,
+    .transport-orders-timeline li::after {
+        border-left: 3px solid #e1e7ed;
+        border-top: 0;
+        height: 50%;
+        left: 1.08rem;
+        width: 0;
+    }
+
+    .transport-orders-timeline li::before {
+        top: -.5rem;
+    }
+
+    .transport-orders-timeline li::after {
+        bottom: -.5rem;
+        right: auto;
+        top: 50%;
+    }
+
+    .transport-orders-timeline li.is-completed::before,
+    .transport-orders-timeline li.is-completed::after,
+    .transport-orders-timeline li.is-current::before {
+        border-color: #5b8ee0;
+    }
+
+    .transport-orders-table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: .75rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .transport-orders-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .transport-orders-filter-search {
+        grid-column: auto;
+    }
+
+    .transport-orders-filter-actions {
+        grid-column: auto;
+    }
+
+    .transport-orders-filter-actions .btn {
+        flex: 1;
+    }
+
+    .transport-orders-form-section,
+    .transport-orders-timeline-card,
+    .transport-orders-route-card,
+    .transport-orders-info-card {
+        padding: 1rem;
+    }
+
+    .transport-orders-form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+        padding: 1rem;
+    }
+
+    .transport-orders-form-actions .btn {
+        width: 100%;
+    }
+
+    .transport-orders-info-card dl > div {
+        grid-template-columns: 1fr;
+        gap: .2rem;
+    }
+}

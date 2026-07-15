@@ -1,0 +1,377 @@
+@model TransportOrderIndexViewModel
+
+@{
+    ViewData["Title"] = "Quản lý đơn vận chuyển";
+    var vietnamOffset = TimeSpan.FromHours(7);
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc"
+                ? "bi-arrow-up"
+                : "bi-arrow-down";
+
+    string? AriaSort(string column) =>
+        Model.SortBy != column
+            ? null
+            : Model.SortDirection == "asc" ? "ascending" : "descending";
+
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    var successMessage = TempData["TransportOrderSuccessMessage"]?.ToString();
+    var errorMessage = TempData["TransportOrderErrorMessage"]?.ToString();
+}
+
+<div class="transport-orders-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb transport-orders-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Đơn vận chuyển</li>
+            </ol>
+        </nav>
+        <h1>Quản lý đơn vận chuyển</h1>
+        <p>Theo dõi khách hàng, hành trình, phân công và tiến độ thanh toán.</p>
+    </div>
+    <a class="btn btn-primary transport-orders-primary-button" asp-action="Create">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i> Thêm đơn vận chuyển
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div id="transportOrderFlashMessage"
+         class="alert alert-success d-flex align-items-center"
+         role="alert"
+         data-type="success"
+         data-message="@successMessage">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span>@successMessage</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="transportOrderFlashMessage"
+         class="alert alert-danger d-flex align-items-center"
+         role="alert"
+         data-type="error"
+         data-message="@errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+<section class="transport-orders-filter-card" aria-label="Tìm kiếm và lọc đơn vận chuyển">
+    <form asp-action="Index" method="get" class="transport-orders-filter-form" id="transportOrderFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+
+        <div class="transport-orders-filter-field transport-orders-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="transport-orders-input-icon-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Nhập mã đơn hoặc tên khách hàng..."
+                       autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="transport-orders-filter-field">
+            <label asp-for="Status">Trạng thái</label>
+            <select asp-for="Status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+        </div>
+
+        <div class="transport-orders-filter-field">
+            <label asp-for="PaymentStatus">Thanh toán</label>
+            <select asp-for="PaymentStatus" class="form-select">
+                <option value="">Tất cả thanh toán</option>
+                @foreach (var status in Model.PaymentStatuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+        </div>
+
+        <div class="transport-orders-filter-field">
+            <label asp-for="DateFrom">Từ ngày</label>
+            <input asp-for="DateFrom" class="form-control" type="date" />
+        </div>
+
+        <div class="transport-orders-filter-field">
+            <label asp-for="DateTo">Đến ngày</label>
+            <input asp-for="DateTo" class="form-control" type="date" />
+        </div>
+
+        <div class="transport-orders-filter-field transport-orders-filter-page-size">
+            <label asp-for="PageSize">Hiển thị</label>
+            <select asp-for="PageSize" class="form-select" id="transportOrderPageSize">
+                <option value="10">10 dòng</option>
+                <option value="20">20 dòng</option>
+                <option value="50">50 dòng</option>
+            </select>
+        </div>
+
+        <div class="transport-orders-filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel" aria-hidden="true"></i> Áp dụng
+            </button>
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Đặt lại
+            </a>
+        </div>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.DateRangeError))
+    {
+        <p class="transport-orders-filter-error">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i> @Model.DateRangeError
+        </p>
+    }
+</section>
+
+<section class="transport-orders-table-card" aria-label="Danh sách đơn vận chuyển">
+    <div class="transport-orders-table-heading">
+        <div>
+            <h2>Danh sách đơn vận chuyển</h2>
+            <p>Tìm thấy <strong>@Model.TotalItems</strong> đơn phù hợp.</p>
+        </div>
+        <span class="transport-orders-table-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table transport-orders-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@AriaSort("orderCode")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-paymentStatus="@Model.PaymentStatus"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="orderCode"
+                               asp-route-sortDirection="@NextSortDirection("orderCode")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Mã đơn <i class="bi @SortIcon("orderCode")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("customer")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-paymentStatus="@Model.PaymentStatus"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="customer"
+                               asp-route-sortDirection="@NextSortDirection("customer")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Khách hàng <i class="bi @SortIcon("customer")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col">Hành trình</th>
+                        <th scope="col" aria-sort="@AriaSort("vehicle")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-paymentStatus="@Model.PaymentStatus"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="vehicle"
+                               asp-route-sortDirection="@NextSortDirection("vehicle")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Xe <i class="bi @SortIcon("vehicle")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("driver")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-paymentStatus="@Model.PaymentStatus"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="driver"
+                               asp-route-sortDirection="@NextSortDirection("driver")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Tài xế <i class="bi @SortIcon("driver")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("status")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-paymentStatus="@Model.PaymentStatus"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="status"
+                               asp-route-sortDirection="@NextSortDirection("status")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Trạng thái <i class="bi @SortIcon("status")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("paymentStatus")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-paymentStatus="@Model.PaymentStatus"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="paymentStatus"
+                               asp-route-sortDirection="@NextSortDirection("paymentStatus")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Thanh toán <i class="bi @SortIcon("paymentStatus")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="transport-orders-code-cell">
+                                    <strong>@order.OrderCode</strong>
+                                    <small>@order.CreatedAt.ToOffset(vietnamOffset).ToString("dd/MM/yyyy")</small>
+                                </div>
+                            </td>
+                            <td><strong class="transport-orders-customer">@order.CustomerName</strong></td>
+                            <td>
+                                <div class="transport-orders-route-cell">
+                                    <span><i class="bi bi-circle-fill route-dot-pickup" aria-hidden="true"></i> @order.PickupLocation</span>
+                                    <span><i class="bi bi-geo-alt-fill route-dot-delivery" aria-hidden="true"></i> @order.DeliveryLocation</span>
+                                    <small>Giao dự kiến: @order.ExpectedDeliveryDate.ToString("dd/MM/yyyy")</small>
+                                </div>
+                            </td>
+                            <td><span class="transport-orders-assignment"><i class="bi bi-truck" aria-hidden="true"></i> @order.VehicleDisplayName</span></td>
+                            <td><span class="transport-orders-assignment"><i class="bi bi-person-vcard" aria-hidden="true"></i> @order.DriverDisplayName</span></td>
+                            <td><span class="transport-order-status @order.StatusCssClass">@order.StatusDisplayName</span></td>
+                            <td><span class="transport-order-payment @order.PaymentStatusCssClass">@order.PaymentStatusDisplayName</span></td>
+                            <td>
+                                <div class="transport-orders-row-actions">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-action="Details"
+                                       asp-route-id="@order.Id"
+                                       title="Xem chi tiết"
+                                       aria-label="Xem chi tiết đơn @order.OrderCode">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-warning"
+                                       asp-action="Edit"
+                                       asp-route-id="@order.Id"
+                                       title="Chỉnh sửa"
+                                       aria-label="Chỉnh sửa đơn @order.OrderCode">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    @if (order.CanCancel)
+                                    {
+                                        <form asp-action="Cancel"
+                                              asp-route-id="@order.Id"
+                                              method="post"
+                                              asp-antiforgery="true"
+                                              class="d-inline js-cancel-order"
+                                              data-order="@order.OrderCode">
+                                            <button class="btn btn-sm btn-outline-danger"
+                                                    type="submit"
+                                                    title="Hủy đơn"
+                                                    aria-label="Hủy đơn @order.OrderCode">
+                                                <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="transport-orders-table-footer">
+            <p>Hiển thị <strong>@Model.FirstItemNumber–@Model.LastItemNumber</strong> trong tổng số <strong>@Model.TotalItems</strong> đơn.</p>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang đơn vận chuyển">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : null)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-paymentStatus="@Model.PaymentStatus"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-sortDirection="@Model.SortDirection"
+                               asp-route-page="@(Model.Page - 1)"
+                               asp-route-pageSize="@Model.PageSize"
+                               aria-label="Trang trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                        </li>
+                        @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : null)">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-status="@Model.Status"
+                                   asp-route-paymentStatus="@Model.PaymentStatus"
+                                   asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                                   asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-page="@pageNumber"
+                                   asp-route-pageSize="@Model.PageSize">@pageNumber</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-status="@Model.Status"
+                               asp-route-paymentStatus="@Model.PaymentStatus"
+                               asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                               asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-sortDirection="@Model.SortDirection"
+                               asp-route-page="@(Model.Page + 1)"
+                               asp-route-pageSize="@Model.PageSize"
+                               aria-label="Trang sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="transport-orders-empty-state">
+            <span><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <h3>Chưa có đơn vận chuyển phù hợp</h3>
+            <p>Thử thay đổi bộ lọc hoặc tạo đơn vận chuyển đầu tiên.</p>
+            <a class="btn btn-primary" asp-action="Create">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i> Thêm đơn vận chuyển
+            </a>
+        </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/transport-orders.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/transport-orders.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,47 @@
+@model TransportRouteFormViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa tuyến đường";
+}
+
+<div class="routes-page-heading routes-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb routes-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Tuyến đường</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+            </ol>
+        </nav>
+        <h1>Chỉnh sửa tuyến đường</h1>
+        <p>Cập nhật hành trình từ <strong>@Model.Origin</strong> đến <strong>@Model.Destination</strong>.</p>
+    </div>
+</div>
+
+<form asp-action="Edit"
+      asp-route-id="@Model.Id"
+      method="post"
+      asp-antiforgery="true"
+      class="routes-form-card"
+      novalidate>
+    <input asp-for="Id" type="hidden" />
+    <partial name="_TransportRouteForm" model="Model" />
+
+    <div class="routes-form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu thay đổi
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/routes.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/routes.js" asp-append-version="true"></script>
+}

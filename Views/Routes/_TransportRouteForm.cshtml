@@ -1,0 +1,95 @@
+@model TransportRouteFormViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="alert alert-danger routes-validation-summary"
+     role="alert"></div>
+
+<section class="routes-form-section">
+    <div class="routes-section-heading">
+        <span><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+        <div>
+            <h2>Hành trình</h2>
+            <p>Xác định điểm bắt đầu và điểm kết thúc của tuyến đường.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Origin" class="form-label routes-required-label"></label>
+            <div class="routes-location-input">
+                <i class="bi bi-geo-alt-fill text-success" aria-hidden="true"></i>
+                <input asp-for="Origin"
+                       class="form-control js-trim-route-input"
+                       placeholder="VD: TP. Hồ Chí Minh"
+                       autocomplete="off" />
+            </div>
+            <span asp-validation-for="Origin" class="text-danger routes-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Destination" class="form-label routes-required-label"></label>
+            <div class="routes-location-input">
+                <i class="bi bi-geo-alt-fill text-danger" aria-hidden="true"></i>
+                <input asp-for="Destination"
+                       class="form-control js-trim-route-input"
+                       placeholder="VD: Đà Nẵng"
+                       autocomplete="off" />
+            </div>
+            <span asp-validation-for="Destination" class="text-danger routes-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="routes-form-section">
+    <div class="routes-section-heading">
+        <span><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+        <div>
+            <h2>Thông số vận hành</h2>
+            <p>Ước tính khoảng cách, thời gian và chi phí cho tuyến.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="DistanceKilometers" class="form-label routes-required-label"></label>
+            <div class="input-group">
+                <input asp-for="DistanceKilometers"
+                       class="form-control"
+                       type="number"
+                       min="0.01"
+                       max="1000000"
+                       step="0.01"
+                       inputmode="decimal" />
+                <span class="input-group-text">km</span>
+            </div>
+            <span asp-validation-for="DistanceKilometers" class="text-danger routes-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="EstimatedDurationHours" class="form-label routes-required-label"></label>
+            <div class="input-group">
+                <input asp-for="EstimatedDurationHours"
+                       class="form-control"
+                       type="number"
+                       min="0.01"
+                       max="10000"
+                       step="0.01"
+                       inputmode="decimal" />
+                <span class="input-group-text">giờ</span>
+            </div>
+            <span asp-validation-for="EstimatedDurationHours" class="text-danger routes-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="EstimatedCost" class="form-label routes-required-label"></label>
+            <div class="input-group">
+                <input asp-for="EstimatedCost"
+                       class="form-control"
+                       type="number"
+                       min="0"
+                       max="1000000000000000"
+                       step="1000"
+                       inputmode="decimal" />
+                <span class="input-group-text">VNĐ</span>
+            </div>
+            <span asp-validation-for="EstimatedCost" class="text-danger routes-field-validation"></span>
+        </div>
+    </div>
+</section>

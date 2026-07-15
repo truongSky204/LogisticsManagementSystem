@@ -1,0 +1,63 @@
+@model TransportOrderFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm đơn vận chuyển";
+    var canCreate = Model.Customers.Count > 0 &&
+                    Model.Vehicles.Count > 0 &&
+                    Model.Drivers.Count > 0;
+}
+
+<div class="transport-orders-page-heading transport-orders-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb transport-orders-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Đơn vận chuyển</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thêm mới</li>
+            </ol>
+        </nav>
+        <h1>Thêm đơn vận chuyển</h1>
+        <p>Tạo đơn mới và phân công phương tiện, tài xế thực hiện.</p>
+    </div>
+</div>
+
+@if (!canCreate)
+{
+    <div class="alert alert-warning transport-orders-availability-alert" role="alert">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <div>
+            <strong>Chưa đủ dữ liệu để tạo đơn.</strong>
+            <span>
+                @if (Model.Customers.Count == 0) { <text>Không có khách hàng hoạt động. </text> }
+                @if (Model.Vehicles.Count == 0) { <text>Không có phương tiện hợp lệ. </text> }
+                @if (Model.Drivers.Count == 0) { <text>Không có tài xế hợp lệ.</text> }
+            </span>
+        </div>
+    </div>
+}
+
+<form asp-action="Create"
+      method="post"
+      asp-antiforgery="true"
+      class="transport-orders-form-card"
+      novalidate>
+    <partial name="_TransportOrderForm" model="Model" />
+
+    <div class="transport-orders-form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit" disabled="@(!canCreate)">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu đơn vận chuyển
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transport-orders.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/transport-orders.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,295 @@
+@model TransportRouteIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Quản lý tuyến đường";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc"
+                ? "bi-arrow-up"
+                : "bi-arrow-down";
+
+    string? AriaSort(string column) =>
+        Model.SortBy != column
+            ? null
+            : Model.SortDirection == "asc" ? "ascending" : "descending";
+
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    var successMessage = TempData["RouteSuccessMessage"]?.ToString();
+    var errorMessage = TempData["RouteErrorMessage"]?.ToString();
+}
+
+<div class="routes-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb routes-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Tuyến đường</li>
+            </ol>
+        </nav>
+        <h1>Quản lý tuyến đường</h1>
+        <p>Quản lý hành trình và các thông số vận hành dự kiến cho từng tuyến.</p>
+    </div>
+    <a class="btn btn-primary routes-primary-button" asp-action="Create">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        Thêm tuyến đường
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div id="routeFlashMessage"
+         class="alert alert-success d-flex align-items-center"
+         role="alert"
+         data-type="success"
+         data-message="@successMessage">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span>@successMessage</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="routeFlashMessage"
+         class="alert alert-danger d-flex align-items-center"
+         role="alert"
+         data-type="error"
+         data-message="@errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+<section class="routes-filter-card" aria-label="Tìm kiếm tuyến đường">
+    <form asp-action="Index" method="get" class="routes-filter-form" id="routeFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+
+        <div class="routes-filter-field routes-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="routes-input-icon-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Nhập điểm đi hoặc điểm đến..."
+                       autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="routes-filter-field routes-filter-page-size">
+            <label asp-for="PageSize">Hiển thị</label>
+            <select asp-for="PageSize" class="form-select" id="routePageSize">
+                <option value="10">10 dòng</option>
+                <option value="20">20 dòng</option>
+                <option value="50">50 dòng</option>
+            </select>
+        </div>
+
+        <div class="routes-filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                Tìm kiếm
+            </button>
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                Đặt lại
+            </a>
+        </div>
+    </form>
+</section>
+
+<section class="routes-table-card" aria-label="Danh sách tuyến đường">
+    <div class="routes-table-heading">
+        <div>
+            <h2>Danh sách tuyến đường</h2>
+            <p>Tìm thấy <strong>@Model.TotalItems</strong> tuyến đường phù hợp.</p>
+        </div>
+        <span class="routes-table-icon"><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table routes-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@AriaSort("origin")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="origin"
+                               asp-route-sortDirection="@NextSortDirection("origin")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Điểm đi <i class="bi @SortIcon("origin")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("destination")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="destination"
+                               asp-route-sortDirection="@NextSortDirection("destination")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Điểm đến <i class="bi @SortIcon("destination")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("distance")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="distance"
+                               asp-route-sortDirection="@NextSortDirection("distance")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Khoảng cách <i class="bi @SortIcon("distance")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("duration")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="duration"
+                               asp-route-sortDirection="@NextSortDirection("duration")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Thời gian <i class="bi @SortIcon("duration")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("cost")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="cost"
+                               asp-route-sortDirection="@NextSortDirection("cost")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Chi phí <i class="bi @SortIcon("cost")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var route in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="routes-place-cell routes-place-origin">
+                                    <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+                                    <strong>@route.Origin</strong>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="routes-place-cell routes-place-destination">
+                                    <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+                                    <strong>@route.Destination</strong>
+                                </div>
+                            </td>
+                            <td>@route.DistanceKilometers.ToString("N2", viCulture) km</td>
+                            <td>@route.EstimatedDurationDisplay</td>
+                            <td class="routes-cost">@route.EstimatedCost.ToString("N0", viCulture) ₫</td>
+                            <td>
+                                <div class="routes-row-actions">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-action="Details"
+                                       asp-route-id="@route.Id"
+                                       title="Xem chi tiết"
+                                       aria-label="Xem chi tiết tuyến từ @route.Origin đến @route.Destination">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-warning"
+                                       asp-action="Edit"
+                                       asp-route-id="@route.Id"
+                                       title="Chỉnh sửa"
+                                       aria-label="Chỉnh sửa tuyến từ @route.Origin đến @route.Destination">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <form asp-action="Delete"
+                                          asp-route-id="@route.Id"
+                                          method="post"
+                                          asp-antiforgery="true"
+                                          class="d-inline js-delete-route"
+                                          data-route="@($"{route.Origin} → {route.Destination}")">
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                type="submit"
+                                                title="Xóa"
+                                                aria-label="Xóa tuyến từ @route.Origin đến @route.Destination">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="routes-table-footer">
+            <p>Hiển thị <strong>@Model.FirstItemNumber–@Model.LastItemNumber</strong> trong tổng số <strong>@Model.TotalItems</strong> tuyến.</p>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang tuyến đường">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : null)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-sortDirection="@Model.SortDirection"
+                               asp-route-page="@(Model.Page - 1)"
+                               asp-route-pageSize="@Model.PageSize"
+                               aria-label="Trang trước">
+                                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : null)">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-page="@pageNumber"
+                                   asp-route-pageSize="@Model.PageSize">@pageNumber</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-sortDirection="@Model.SortDirection"
+                               asp-route-page="@(Model.Page + 1)"
+                               asp-route-pageSize="@Model.PageSize"
+                               aria-label="Trang sau">
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="routes-empty-state">
+            <span><i class="bi bi-signpost-2" aria-hidden="true"></i></span>
+            <h3>Chưa có tuyến đường phù hợp</h3>
+            <p>Thử thay đổi từ khóa tìm kiếm hoặc tạo tuyến đường đầu tiên.</p>
+            <a class="btn btn-primary" asp-action="Create">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i> Thêm tuyến đường
+            </a>
+        </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/routes.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/routes.js" asp-append-version="true"></script>
+}

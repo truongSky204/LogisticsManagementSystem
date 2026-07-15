@@ -1,0 +1,160 @@
+@model TransportOrderFormViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="alert alert-danger transport-orders-validation-summary"
+     role="alert"></div>
+
+<section class="transport-orders-form-section">
+    <div class="transport-orders-section-heading">
+        <span><i class="bi bi-receipt" aria-hidden="true"></i></span>
+        <div>
+            <h2>Thông tin đơn hàng</h2>
+            <p>Khai báo mã đơn, khách hàng và thời gian giao dự kiến.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4 col-md-6">
+            <label asp-for="OrderCode" class="form-label transport-orders-required-label"></label>
+            <div class="transport-orders-input-icon-wrap">
+                <i class="bi bi-upc-scan" aria-hidden="true"></i>
+                <input asp-for="OrderCode"
+                       class="form-control js-order-code"
+                       placeholder="VD: DH-2026-001"
+                       autocomplete="off" />
+            </div>
+            <span asp-validation-for="OrderCode" class="text-danger transport-orders-field-validation"></span>
+        </div>
+        <div class="col-lg-5 col-md-6">
+            <label asp-for="CustomerId" class="form-label transport-orders-required-label"></label>
+            <select asp-for="CustomerId" class="form-select">
+                <option value="">-- Chọn khách hàng --</option>
+                @foreach (var customer in Model.Customers)
+                {
+                    <option value="@customer.Value">@customer.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="CustomerId" class="text-danger transport-orders-field-validation"></span>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <label asp-for="ExpectedDeliveryDate" class="form-label transport-orders-required-label"></label>
+            <input asp-for="ExpectedDeliveryDate" class="form-control" type="date" />
+            <span asp-validation-for="ExpectedDeliveryDate" class="text-danger transport-orders-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="transport-orders-form-section">
+    <div class="transport-orders-section-heading">
+        <span><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+        <div>
+            <h2>Hành trình</h2>
+            <p>Xác định địa điểm lấy và giao hàng của đơn vận chuyển.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="PickupLocation" class="form-label transport-orders-required-label"></label>
+            <div class="transport-orders-location-input location-pickup">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <input asp-for="PickupLocation"
+                       class="form-control js-trim-order-input"
+                       placeholder="Nhập địa điểm lấy hàng"
+                       autocomplete="off" />
+            </div>
+            <span asp-validation-for="PickupLocation" class="text-danger transport-orders-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DeliveryLocation" class="form-label transport-orders-required-label"></label>
+            <div class="transport-orders-location-input location-delivery">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <input asp-for="DeliveryLocation"
+                       class="form-control js-trim-order-input"
+                       placeholder="Nhập địa điểm giao hàng"
+                       autocomplete="off" />
+            </div>
+            <span asp-validation-for="DeliveryLocation" class="text-danger transport-orders-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="transport-orders-form-section">
+    <div class="transport-orders-section-heading">
+        <span><i class="bi bi-truck" aria-hidden="true"></i></span>
+        <div>
+            <h2>Phân công vận chuyển</h2>
+            <p>Chỉ xe còn đăng kiểm và tài xế còn hạn GPLX, đang sẵn sàng mới được chọn.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="VehicleId" class="form-label transport-orders-required-label"></label>
+            <select asp-for="VehicleId" class="form-select">
+                <option value="">-- Chọn phương tiện --</option>
+                @foreach (var vehicle in Model.Vehicles)
+                {
+                    <option value="@vehicle.Value">@vehicle.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="VehicleId" class="text-danger transport-orders-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DriverId" class="form-label transport-orders-required-label"></label>
+            <select asp-for="DriverId" class="form-select">
+                <option value="">-- Chọn tài xế --</option>
+                @foreach (var driver in Model.Drivers)
+                {
+                    <option value="@driver.Value">@driver.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="DriverId" class="text-danger transport-orders-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="transport-orders-form-section">
+    <div class="transport-orders-section-heading">
+        <span><i class="bi bi-activity" aria-hidden="true"></i></span>
+        <div>
+            <h2>Trạng thái</h2>
+            <p>Trạng thái chỉ được chuyển tiếp, không thể quay lại bước trước.</p>
+        </div>
+    </div>
+
+    @if (Model.IsEdit)
+    {
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Status" class="form-label transport-orders-required-label"></label>
+                <select asp-for="Status" class="form-select">
+                    @foreach (var status in Model.Statuses)
+                    {
+                        <option value="@status.Value">@status.DisplayName</option>
+                    }
+                </select>
+                <span asp-validation-for="Status" class="text-danger transport-orders-field-validation"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PaymentStatus" class="form-label transport-orders-required-label"></label>
+                <select asp-for="PaymentStatus" class="form-select">
+                    @foreach (var status in Model.PaymentStatuses)
+                    {
+                        <option value="@status.Value">@status.DisplayName</option>
+                    }
+                </select>
+                <span asp-validation-for="PaymentStatus" class="text-danger transport-orders-field-validation"></span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <input asp-for="Status" type="hidden" />
+        <input asp-for="PaymentStatus" type="hidden" />
+        <div class="transport-orders-initial-status">
+            <span><i class="bi bi-hourglass-split" aria-hidden="true"></i> Chờ xác nhận</span>
+            <span><i class="bi bi-credit-card" aria-hidden="true"></i> Chưa thanh toán</span>
+        </div>
+    }
+</section>

@@ -1,0 +1,94 @@
+@model TransportRouteDetailsViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Chi tiết tuyến đường";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var vietnamOffset = TimeSpan.FromHours(7);
+}
+
+<div class="routes-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb routes-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Tuyến đường</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <h1>Chi tiết tuyến đường</h1>
+        <p>Thông tin hành trình và chi phí vận hành dự kiến.</p>
+    </div>
+    <div class="routes-heading-actions">
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Chỉnh sửa
+        </a>
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post"
+              asp-antiforgery="true"
+              class="d-inline js-delete-route"
+              data-route="@($"{Model.Origin} → {Model.Destination}")">
+            <button class="btn btn-outline-danger" type="submit">
+                <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+            </button>
+        </form>
+    </div>
+</div>
+
+<section class="routes-journey-card">
+    <div class="routes-location routes-location-origin">
+        <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+        <div><small>Điểm đi</small><strong>@Model.Origin</strong></div>
+    </div>
+    <div class="routes-journey-line" aria-hidden="true">
+        <span></span><i class="bi bi-truck-front-fill"></i><span></span>
+    </div>
+    <div class="routes-location routes-location-destination">
+        <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+        <div><small>Điểm đến</small><strong>@Model.Destination</strong></div>
+    </div>
+</section>
+
+<div class="routes-metric-grid">
+    <section class="routes-metric-card">
+        <span class="routes-metric-icon metric-distance"><i class="bi bi-arrows-expand" aria-hidden="true"></i></span>
+        <div><small>Khoảng cách</small><strong>@Model.DistanceKilometers.ToString("N2", viCulture) km</strong></div>
+    </section>
+    <section class="routes-metric-card">
+        <span class="routes-metric-icon metric-duration"><i class="bi bi-clock" aria-hidden="true"></i></span>
+        <div><small>Thời gian dự kiến</small><strong>@Model.EstimatedDurationDisplay</strong></div>
+    </section>
+    <section class="routes-metric-card">
+        <span class="routes-metric-icon metric-cost"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+        <div><small>Chi phí dự kiến</small><strong>@Model.EstimatedCost.ToString("N0", viCulture) ₫</strong></div>
+    </section>
+</div>
+
+<section class="routes-details-card">
+    <div class="routes-details-heading">
+        <span><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+        <div><h2>Thông tin hệ thống</h2><p>Lịch sử tạo và cập nhật tuyến đường.</p></div>
+    </div>
+    <dl class="routes-details-list">
+        <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+        <div><dt>Người tạo</dt><dd>@(Model.CreatedBy ?? "Hệ thống")</dd></div>
+        <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+        <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
+    </dl>
+</section>
+
+<div class="routes-details-footer">
+    <a class="btn btn-light" asp-action="Index">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách
+    </a>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/routes.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/routes.js" asp-append-version="true"></script>
+}

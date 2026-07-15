@@ -4,5 +4,8 @@ public static class AuthorizationPolicies
 {
     public const string ManageCustomers = "ManageCustomers";
     public const string ManageDrivers = "ManageDrivers";
+    public const string ManageRoutes = "ManageRoutes";
+    public const string ManageTransportOrders = "ManageTransportOrders";
     public const string ManageUsers = "ManageUsers";
+    public const string ManageWarehouses = "ManageWarehouses";
 }

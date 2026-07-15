@@ -1,0 +1,152 @@
+@model TransportOrderDetailsViewModel
+@using System.Globalization
+@using TransportLogisticsManagement.Enums
+
+@{
+    ViewData["Title"] = "Chi tiết đơn vận chuyển";
+    var vietnamOffset = TimeSpan.FromHours(7);
+}
+
+<div class="transport-orders-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb transport-orders-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Đơn vận chuyển</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <div class="transport-orders-title-row">
+            <h1>@Model.OrderCode</h1>
+            <span class="transport-order-status @Model.StatusCssClass">@Model.StatusDisplayName</span>
+        </div>
+        <p>Thông tin hành trình, phân công và tiến độ của đơn vận chuyển.</p>
+    </div>
+    <div class="transport-orders-heading-actions">
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Chỉnh sửa
+        </a>
+        @if (Model.CanCancel)
+        {
+            <form asp-action="Cancel"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  asp-antiforgery="true"
+                  class="d-inline js-cancel-order"
+                  data-order="@Model.OrderCode">
+                <button class="btn btn-outline-danger" type="submit">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i> Hủy đơn
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (Model.Status == TransportOrderStatus.Cancelled)
+{
+    <div class="alert alert-danger transport-orders-cancelled-alert" role="alert">
+        <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+        Đơn vận chuyển này đã bị hủy. Timeline được giữ ở trạng thái kết thúc.
+    </div>
+}
+
+<section class="transport-orders-timeline-card" aria-label="Tiến độ đơn vận chuyển">
+    <div class="transport-orders-card-heading">
+        <span><i class="bi bi-activity" aria-hidden="true"></i></span>
+        <div><h2>Tiến độ vận chuyển</h2><p>Theo dõi các mốc xử lý chính của đơn hàng.</p></div>
+    </div>
+    <ol class="transport-orders-timeline">
+        @foreach (var timelineItem in Model.Timeline)
+        {
+            var stateClass = timelineItem.IsCompleted
+                ? "is-completed"
+                : timelineItem.IsCurrent
+                    ? "is-current"
+                    : "is-pending";
+            <li class="@stateClass">
+                <span class="timeline-marker"><i class="bi @timelineItem.IconCssClass" aria-hidden="true"></i></span>
+                <strong>@timelineItem.DisplayName</strong>
+            </li>
+        }
+    </ol>
+</section>
+
+<section class="transport-orders-route-card">
+    <div class="transport-orders-route-place route-pickup">
+        <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+        <div><small>Điểm lấy hàng</small><strong>@Model.PickupLocation</strong></div>
+    </div>
+    <div class="transport-orders-route-line" aria-hidden="true">
+        <span></span><i class="bi bi-truck-front-fill"></i><span></span>
+    </div>
+    <div class="transport-orders-route-place route-delivery">
+        <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+        <div><small>Điểm giao hàng</small><strong>@Model.DeliveryLocation</strong></div>
+    </div>
+</section>
+
+<div class="transport-orders-detail-grid">
+    <section class="transport-orders-info-card">
+        <div class="transport-orders-card-heading">
+            <span><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+            <div><h2>Khách hàng</h2><p>Đơn vị yêu cầu vận chuyển.</p></div>
+        </div>
+        <dl>
+            <div><dt>Mã khách hàng</dt><dd>@Model.CustomerCode</dd></div>
+            <div><dt>Tên khách hàng</dt><dd>@Model.CustomerName</dd></div>
+        </dl>
+    </section>
+
+    <section class="transport-orders-info-card">
+        <div class="transport-orders-card-heading">
+            <span><i class="bi bi-truck" aria-hidden="true"></i></span>
+            <div><h2>Phân công</h2><p>Phương tiện và tài xế thực hiện.</p></div>
+        </div>
+        <dl>
+            <div><dt>Phương tiện</dt><dd>@Model.VehicleDisplayName</dd></div>
+            <div><dt>Tài xế</dt><dd>@Model.DriverDisplayName</dd></div>
+        </dl>
+    </section>
+
+    <section class="transport-orders-info-card">
+        <div class="transport-orders-card-heading">
+            <span><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+            <div><h2>Thời gian và thanh toán</h2><p>Kế hoạch giao hàng và tình trạng công nợ.</p></div>
+        </div>
+        <dl>
+            <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+            <div><dt>Ngày giao dự kiến</dt><dd>@Model.ExpectedDeliveryDate.ToString("dd/MM/yyyy")</dd></div>
+            <div>
+                <dt>Thanh toán</dt>
+                <dd><span class="transport-order-payment @Model.PaymentStatusCssClass">@Model.PaymentStatusDisplayName</span></dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="transport-orders-info-card">
+        <div class="transport-orders-card-heading">
+            <span><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div><h2>Thông tin hệ thống</h2><p>Lịch sử tạo và cập nhật gần nhất.</p></div>
+        </div>
+        <dl>
+            <div><dt>Người tạo</dt><dd>@(Model.CreatedBy ?? "Hệ thống")</dd></div>
+            <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+            <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
+        </dl>
+    </section>
+</div>
+
+<div class="transport-orders-details-footer">
+    <a class="btn btn-light" asp-action="Index">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách
+    </a>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transport-orders.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/transport-orders.js" asp-append-version="true"></script>
+}

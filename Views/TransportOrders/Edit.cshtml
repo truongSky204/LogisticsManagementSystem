@@ -1,0 +1,47 @@
+@model TransportOrderFormViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa đơn vận chuyển";
+}
+
+<div class="transport-orders-page-heading transport-orders-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb transport-orders-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Đơn vận chuyển</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+            </ol>
+        </nav>
+        <h1>Chỉnh sửa đơn vận chuyển</h1>
+        <p>Cập nhật thông tin của đơn <strong>@Model.OrderCode</strong>.</p>
+    </div>
+</div>
+
+<form asp-action="Edit"
+      asp-route-id="@Model.Id"
+      method="post"
+      asp-antiforgery="true"
+      class="transport-orders-form-card"
+      novalidate>
+    <input asp-for="Id" type="hidden" />
+    <partial name="_TransportOrderForm" model="Model" />
+
+    <div class="transport-orders-form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu thay đổi
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transport-orders.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/transport-orders.js" asp-append-version="true"></script>
+}

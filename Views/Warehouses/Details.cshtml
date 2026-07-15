@@ -1,0 +1,85 @@
+@model WarehouseDetailsViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Chi tiết kho hàng";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var vietnamOffset = TimeSpan.FromHours(7);
+}
+
+<div class="warehouses-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb warehouses-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Kho hàng</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+        <h1>Chi tiết kho hàng</h1>
+        <p>Thông tin vị trí, sức chứa và người phụ trách kho.</p>
+    </div>
+    <div class="warehouses-heading-actions">
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Chỉnh sửa
+        </a>
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post"
+              asp-antiforgery="true"
+              class="d-inline js-delete-warehouse"
+              data-warehouse="@Model.Name">
+            <button class="btn btn-outline-danger" type="submit">
+                <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+            </button>
+        </form>
+    </div>
+</div>
+
+<section class="warehouses-hero-card">
+    <span class="warehouses-hero-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span>
+    <div>
+        <small>Kho hàng</small>
+        <h2>@Model.Name</h2>
+        <p><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> @Model.Address</p>
+    </div>
+</section>
+
+<div class="warehouses-metric-grid">
+    <section class="warehouses-metric-card">
+        <span class="warehouses-metric-icon metric-capacity"><i class="bi bi-boxes" aria-hidden="true"></i></span>
+        <div><small>Sức chứa</small><strong>@Model.Capacity.ToString("N2", viCulture)</strong></div>
+    </section>
+    <section class="warehouses-metric-card">
+        <span class="warehouses-metric-icon metric-manager"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+        <div><small>Người quản lý</small><strong>@Model.ManagerName</strong></div>
+    </section>
+</div>
+
+<section class="warehouses-details-card">
+    <div class="warehouses-details-heading">
+        <span><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+        <div><h2>Thông tin hệ thống</h2><p>Lịch sử tạo và cập nhật kho hàng.</p></div>
+    </div>
+    <dl class="warehouses-details-list">
+        <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+        <div><dt>Người tạo</dt><dd>@(Model.CreatedBy ?? "Hệ thống")</dd></div>
+        <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+        <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
+    </dl>
+</section>
+
+<div class="warehouses-details-footer">
+    <a class="btn btn-light" asp-action="Index">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách
+    </a>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/warehouses.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/warehouses.js" asp-append-version="true"></script>
+}

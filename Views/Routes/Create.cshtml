@@ -1,0 +1,45 @@
+@model TransportRouteFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm tuyến đường";
+}
+
+<div class="routes-page-heading routes-form-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb routes-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Tuyến đường</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thêm mới</li>
+            </ol>
+        </nav>
+        <h1>Thêm tuyến đường</h1>
+        <p>Tạo tuyến vận chuyển mới và các thông số dự kiến.</p>
+    </div>
+</div>
+
+<form asp-action="Create"
+      method="post"
+      asp-antiforgery="true"
+      class="routes-form-card"
+      novalidate>
+    <partial name="_TransportRouteForm" model="Model" />
+
+    <div class="routes-form-actions">
+        <a class="btn btn-light" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại
+        </a>
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i> Lưu tuyến đường
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/routes.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/routes.js" asp-append-version="true"></script>
+}

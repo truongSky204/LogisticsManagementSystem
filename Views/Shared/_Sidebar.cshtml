@@ -24,22 +24,43 @@
 
     <div class="sidebar-section">
         <span class="sidebar-section-title">Vận hành</span>
-        <span class="sidebar-link is-disabled" aria-disabled="true">
-            <i class="bi bi-box-seam" aria-hidden="true"></i>
-            <span>Đơn vận chuyển</span>
-        </span>
+        @if (User.IsInRole(ApplicationRoles.Admin) ||
+             User.IsInRole(ApplicationRoles.Dispatcher))
+        {
+            <a class="@LinkClass("TransportOrders")"
+               asp-controller="TransportOrders"
+               asp-action="Index"
+               aria-current="@AriaCurrent("TransportOrders")">
+                <i class="bi bi-box-seam" aria-hidden="true"></i>
+                <span>Đơn vận chuyển</span>
+            </a>
+        }
         <span class="sidebar-link is-disabled" aria-disabled="true">
             <i class="bi bi-signpost-split" aria-hidden="true"></i>
             <span>Chuyến đi</span>
         </span>
-        <span class="sidebar-link is-disabled" aria-disabled="true">
-            <i class="bi bi-map" aria-hidden="true"></i>
-            <span>Tuyến đường</span>
-        </span>
-        <span class="sidebar-link is-disabled" aria-disabled="true">
-            <i class="bi bi-buildings" aria-hidden="true"></i>
-            <span>Kho hàng</span>
-        </span>
+        @if (User.IsInRole(ApplicationRoles.Admin) ||
+             User.IsInRole(ApplicationRoles.Dispatcher))
+        {
+            <a class="@LinkClass("Routes")"
+               asp-controller="Routes"
+               asp-action="Index"
+               aria-current="@AriaCurrent("Routes")">
+                <i class="bi bi-map" aria-hidden="true"></i>
+                <span>Tuyến đường</span>
+            </a>
+        }
+        @if (User.IsInRole(ApplicationRoles.Admin) ||
+             User.IsInRole(ApplicationRoles.Warehouse))
+        {
+            <a class="@LinkClass("Warehouses")"
+               asp-controller="Warehouses"
+               asp-action="Index"
+               aria-current="@AriaCurrent("Warehouses")">
+                <i class="bi bi-buildings" aria-hidden="true"></i>
+                <span>Kho hàng</span>
+            </a>
+        }
     </div>
 
     <div class="sidebar-section">

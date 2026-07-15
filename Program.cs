@@ -11,13 +11,19 @@ using TransportLogisticsManagement.Identity;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Customers;
 using TransportLogisticsManagement.Repositories.Drivers;
+using TransportLogisticsManagement.Repositories.Routes;
+using TransportLogisticsManagement.Repositories.TransportOrders;
 using TransportLogisticsManagement.Repositories.Users;
 using TransportLogisticsManagement.Repositories.Vehicles;
+using TransportLogisticsManagement.Repositories.Warehouses;
 using TransportLogisticsManagement.Services.Dashboard;
 using TransportLogisticsManagement.Services.Customers;
 using TransportLogisticsManagement.Services.Drivers;
+using TransportLogisticsManagement.Services.Routes;
+using TransportLogisticsManagement.Services.TransportOrders;
 using TransportLogisticsManagement.Services.Users;
 using TransportLogisticsManagement.Services.Vehicles;
+using TransportLogisticsManagement.Services.Warehouses;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,8 +87,20 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
             ApplicationRoles.Dispatcher));
+    options.AddPolicy(AuthorizationPolicies.ManageRoutes,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Dispatcher));
+    options.AddPolicy(AuthorizationPolicies.ManageTransportOrders,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Dispatcher));
     options.AddPolicy(AuthorizationPolicies.ManageUsers,
         policy => policy.RequireRole(ApplicationRoles.Admin));
+    options.AddPolicy(AuthorizationPolicies.ManageWarehouses,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Warehouse));
 });
 builder.Services.AddRateLimiter(options =>
 {
@@ -113,6 +131,12 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IDriverRepository, DriverRepository>();
 builder.Services.AddScoped<IDriverService, DriverService>();
+builder.Services.AddScoped<ITransportRouteRepository, TransportRouteRepository>();
+builder.Services.AddScoped<ITransportRouteService, TransportRouteService>();
+builder.Services.AddScoped<ITransportOrderRepository, TransportOrderRepository>();
+builder.Services.AddScoped<ITransportOrderService, TransportOrderService>();
+builder.Services.AddScoped<IWarehouseRepository, WarehouseRepository>();
+builder.Services.AddScoped<IWarehouseService, WarehouseService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IUserService, UserService>();

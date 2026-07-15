@@ -1,0 +1,286 @@
+@model WarehouseIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Quản lý kho hàng";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc"
+                ? "bi-arrow-up"
+                : "bi-arrow-down";
+
+    string? AriaSort(string column) =>
+        Model.SortBy != column
+            ? null
+            : Model.SortDirection == "asc" ? "ascending" : "descending";
+
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    var successMessage = TempData["WarehouseSuccessMessage"]?.ToString();
+    var errorMessage = TempData["WarehouseErrorMessage"]?.ToString();
+}
+
+<div class="warehouses-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb warehouses-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Kho hàng</li>
+            </ol>
+        </nav>
+        <h1>Quản lý kho hàng</h1>
+        <p>Quản lý vị trí, sức chứa và người phụ trách các kho hàng.</p>
+    </div>
+    <a class="btn btn-primary warehouses-primary-button" asp-action="Create">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        Thêm kho hàng
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div id="warehouseFlashMessage"
+         class="alert alert-success d-flex align-items-center"
+         role="alert"
+         data-type="success"
+         data-message="@successMessage">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span>@successMessage</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div id="warehouseFlashMessage"
+         class="alert alert-danger d-flex align-items-center"
+         role="alert"
+         data-type="error"
+         data-message="@errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+<section class="warehouses-filter-card" aria-label="Tìm kiếm kho hàng">
+    <form asp-action="Index" method="get" class="warehouses-filter-form" id="warehouseFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+
+        <div class="warehouses-filter-field warehouses-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="warehouses-input-icon-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input asp-for="SearchTerm"
+                       class="form-control"
+                       placeholder="Nhập tên, địa chỉ hoặc người quản lý..."
+                       autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="warehouses-filter-field warehouses-filter-page-size">
+            <label asp-for="PageSize">Hiển thị</label>
+            <select asp-for="PageSize" class="form-select" id="warehousePageSize">
+                <option value="10">10 dòng</option>
+                <option value="20">20 dòng</option>
+                <option value="50">50 dòng</option>
+            </select>
+        </div>
+
+        <div class="warehouses-filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search" aria-hidden="true"></i> Tìm kiếm
+            </button>
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Đặt lại
+            </a>
+        </div>
+    </form>
+</section>
+
+<section class="warehouses-table-card" aria-label="Danh sách kho hàng">
+    <div class="warehouses-table-heading">
+        <div>
+            <h2>Danh sách kho hàng</h2>
+            <p>Tìm thấy <strong>@Model.TotalItems</strong> kho hàng phù hợp.</p>
+        </div>
+        <span class="warehouses-table-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
+    </div>
+
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table warehouses-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@AriaSort("name")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="name"
+                               asp-route-sortDirection="@NextSortDirection("name")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Tên kho <i class="bi @SortIcon("name")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("address")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="address"
+                               asp-route-sortDirection="@NextSortDirection("address")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Địa chỉ <i class="bi @SortIcon("address")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("capacity")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="capacity"
+                               asp-route-sortDirection="@NextSortDirection("capacity")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Sức chứa <i class="bi @SortIcon("capacity")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" aria-sort="@AriaSort("managerName")">
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="managerName"
+                               asp-route-sortDirection="@NextSortDirection("managerName")"
+                               asp-route-pageSize="@Model.PageSize">
+                                Người quản lý <i class="bi @SortIcon("managerName")" aria-hidden="true"></i>
+                            </a>
+                        </th>
+                        <th scope="col" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var warehouse in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="warehouses-name-cell">
+                                    <span><i class="bi bi-building" aria-hidden="true"></i></span>
+                                    <strong>@warehouse.Name</strong>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="warehouses-address">
+                                    <i class="bi bi-geo-alt" aria-hidden="true"></i> @warehouse.Address
+                                </span>
+                            </td>
+                            <td class="warehouses-capacity">@warehouse.Capacity.ToString("N2", viCulture)</td>
+                            <td>
+                                <span class="warehouses-manager">
+                                    <i class="bi bi-person-badge" aria-hidden="true"></i> @warehouse.ManagerName
+                                </span>
+                            </td>
+                            <td>
+                                <div class="warehouses-row-actions">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-action="Details"
+                                       asp-route-id="@warehouse.Id"
+                                       title="Xem chi tiết"
+                                       aria-label="Xem chi tiết kho @warehouse.Name">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-warning"
+                                       asp-action="Edit"
+                                       asp-route-id="@warehouse.Id"
+                                       title="Chỉnh sửa"
+                                       aria-label="Chỉnh sửa kho @warehouse.Name">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <form asp-action="Delete"
+                                          asp-route-id="@warehouse.Id"
+                                          method="post"
+                                          asp-antiforgery="true"
+                                          class="d-inline js-delete-warehouse"
+                                          data-warehouse="@warehouse.Name">
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                type="submit"
+                                                title="Xóa"
+                                                aria-label="Xóa kho @warehouse.Name">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="warehouses-table-footer">
+            <p>Hiển thị <strong>@Model.FirstItemNumber–@Model.LastItemNumber</strong> trong tổng số <strong>@Model.TotalItems</strong> kho.</p>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang kho hàng">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : null)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-sortDirection="@Model.SortDirection"
+                               asp-route-page="@(Model.Page - 1)"
+                               asp-route-pageSize="@Model.PageSize"
+                               aria-label="Trang trước">
+                                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : null)">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   asp-route-sortBy="@Model.SortBy"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-page="@pageNumber"
+                                   asp-route-pageSize="@Model.PageSize">@pageNumber</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortBy="@Model.SortBy"
+                               asp-route-sortDirection="@Model.SortDirection"
+                               asp-route-page="@(Model.Page + 1)"
+                               asp-route-pageSize="@Model.PageSize"
+                               aria-label="Trang sau">
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="warehouses-empty-state">
+            <span><i class="bi bi-buildings" aria-hidden="true"></i></span>
+            <h3>Chưa có kho hàng phù hợp</h3>
+            <p>Thử thay đổi từ khóa tìm kiếm hoặc tạo kho hàng đầu tiên.</p>
+            <a class="btn btn-primary" asp-action="Create">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i> Thêm kho hàng
+            </a>
+        </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/warehouses.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/warehouses.js" asp-append-version="true"></script>
+}
