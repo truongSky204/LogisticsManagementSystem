@@ -1,0 +1,74 @@
+@model ExpenseIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Quản lý chi phí";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var vietnamOffset = TimeSpan.FromHours(7);
+    var successMessage = TempData["ExpenseSuccessMessage"]?.ToString();
+    var errorMessage = TempData["ExpenseErrorMessage"]?.ToString();
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+    string NextSortDirection(string column) => Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+    string SortIcon(string column) => Model.SortBy != column ? "bi-arrow-down-up" : Model.SortDirection == "asc" ? "bi-arrow-up" : "bi-arrow-down";
+}
+
+<div class="expenses-page-heading"><div><nav aria-label="Đường dẫn"><ol class="breadcrumb expenses-breadcrumb"><li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li><li class="breadcrumb-item active">Chi phí</li></ol></nav><h1>Quản lý chi phí</h1><p>Theo dõi chi phí nhiên liệu, bảo trì, cầu đường và các khoản khác.</p></div><a class="btn btn-primary expenses-primary-button" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm chi phí</a></div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+{
+    var isSuccess = !string.IsNullOrWhiteSpace(successMessage);
+    var message = isSuccess ? successMessage : errorMessage;
+    <div id="expenseFlashMessage" class="alert @(isSuccess ? "alert-success" : "alert-danger")" role="alert" data-type="@(isSuccess ? "success" : "error")" data-message="@message">@message</div>
+}
+
+<section class="expenses-filter-card" aria-label="Tìm kiếm và lọc chi phí">
+    <form asp-action="Index" method="get" class="expenses-filter-form" id="expenseFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" /><input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+        <div class="expenses-filter-field expenses-filter-search"><label asp-for="SearchTerm">Tìm kiếm</label><div class="expenses-input-icon-wrap"><i class="bi bi-search"></i><input asp-for="SearchTerm" class="form-control" placeholder="Mã chuyến, biển số hoặc ghi chú..." /></div></div>
+        <div class="expenses-filter-field"><label asp-for="ExpenseType">Loại chi phí</label><select asp-for="ExpenseType" class="form-select"><option value="">Tất cả loại</option>@foreach (var type in Model.ExpenseTypes) { <option value="@type.Value">@type.DisplayName</option> }</select></div>
+        <div class="expenses-filter-field"><label asp-for="VehicleId">Phương tiện</label><select asp-for="VehicleId" class="form-select"><option value="">Tất cả xe</option>@foreach (var vehicle in Model.Vehicles) { <option value="@vehicle.Value">@vehicle.DisplayName</option> }</select></div>
+        <div class="expenses-filter-field"><label asp-for="TripId">Chuyến đi</label><select asp-for="TripId" class="form-select"><option value="">Tất cả chuyến</option>@foreach (var trip in Model.Trips) { <option value="@trip.Value">@trip.DisplayName</option> }</select></div>
+        <div class="expenses-filter-field"><label asp-for="DateFrom">Từ ngày</label><input asp-for="DateFrom" class="form-control" type="date" /></div>
+        <div class="expenses-filter-field"><label asp-for="DateTo">Đến ngày</label><input asp-for="DateTo" class="form-control" type="date" /></div>
+        <div class="expenses-filter-field"><label asp-for="PageSize">Hiển thị</label><select asp-for="PageSize" class="form-select" id="expensePageSize"><option value="10">10 dòng</option><option value="20">20 dòng</option><option value="50">50 dòng</option></select></div>
+        <div class="expenses-filter-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Áp dụng</button><a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i> Đặt lại</a></div>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.DateRangeError)) { <p class="expenses-filter-error"><i class="bi bi-exclamation-circle"></i> @Model.DateRangeError</p> }
+</section>
+
+<section class="expenses-table-card">
+    <div class="expenses-table-heading"><div><h2>Danh sách chi phí</h2><p>Tìm thấy <strong>@Model.TotalItems</strong> khoản chi phù hợp.</p></div><span><i class="bi bi-receipt"></i></span></div>
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive"><table class="table expenses-table align-middle mb-0"><thead><tr>
+            <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-expenseType="@Model.ExpenseType" asp-route-vehicleId="@Model.VehicleId" asp-route-tripId="@Model.TripId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="expenseType" asp-route-sortDirection="@NextSortDirection("expenseType")" asp-route-pageSize="@Model.PageSize">Loại <i class="bi @SortIcon("expenseType")"></i></a></th>
+            <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-expenseType="@Model.ExpenseType" asp-route-vehicleId="@Model.VehicleId" asp-route-tripId="@Model.TripId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="trip" asp-route-sortDirection="@NextSortDirection("trip")" asp-route-pageSize="@Model.PageSize">Chuyến <i class="bi @SortIcon("trip")"></i></a></th>
+            <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-expenseType="@Model.ExpenseType" asp-route-vehicleId="@Model.VehicleId" asp-route-tripId="@Model.TripId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="vehicle" asp-route-sortDirection="@NextSortDirection("vehicle")" asp-route-pageSize="@Model.PageSize">Phương tiện <i class="bi @SortIcon("vehicle")"></i></a></th>
+            <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-expenseType="@Model.ExpenseType" asp-route-vehicleId="@Model.VehicleId" asp-route-tripId="@Model.TripId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="amount" asp-route-sortDirection="@NextSortDirection("amount")" asp-route-pageSize="@Model.PageSize">Số tiền <i class="bi @SortIcon("amount")"></i></a></th>
+            <th>Ghi chú</th>
+            <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-expenseType="@Model.ExpenseType" asp-route-vehicleId="@Model.VehicleId" asp-route-tripId="@Model.TripId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="createdAt" asp-route-sortDirection="@NextSortDirection("createdAt")" asp-route-pageSize="@Model.PageSize">Ghi nhận <i class="bi @SortIcon("createdAt")"></i></a></th>
+            <th class="text-end">Thao tác</th>
+        </tr></thead><tbody>
+        @foreach (var expense in Model.Items)
+        {
+            <tr><td><span class="expense-type @expense.ExpenseTypeCssClass">@expense.ExpenseTypeDisplayName</span></td><td>@(expense.TripCode ?? "—")</td><td><strong>@expense.VehicleDisplayName</strong></td><td class="expenses-amount">@expense.Amount.ToString("N0", viCulture) ₫</td><td class="expenses-notes">@(expense.Notes ?? "—")</td><td>@expense.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</td><td><div class="expenses-row-actions"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@expense.Id" title="Chi tiết"><i class="bi bi-eye"></i></a><a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@expense.Id" title="Chỉnh sửa"><i class="bi bi-pencil"></i></a><form asp-action="Delete" asp-route-id="@expense.Id" method="post" asp-antiforgery="true" class="d-inline js-delete-expense" data-expense="#@expense.Id"><button class="btn btn-sm btn-outline-danger" type="submit" title="Xóa"><i class="bi bi-trash"></i></button></form></div></td></tr>
+        }
+        </tbody></table></div>
+        <div class="expenses-table-footer"><p>Hiển thị <strong>@Model.FirstItemNumber–@Model.LastItemNumber</strong> trong <strong>@Model.TotalItems</strong> khoản chi.</p>
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Phân trang chi phí"><ul class="pagination pagination-sm mb-0"><li class="page-item @(Model.Page <= 1 ? "disabled" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-expenseType="@Model.ExpenseType" asp-route-vehicleId="@Model.VehicleId" asp-route-tripId="@Model.TripId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize"><i class="bi bi-chevron-left"></i></a></li>
+            @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++) { <li class="page-item @(pageNumber == Model.Page ? "active" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-expenseType="@Model.ExpenseType" asp-route-vehicleId="@Model.VehicleId" asp-route-tripId="@Model.TripId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@pageNumber" asp-route-pageSize="@Model.PageSize">@pageNumber</a></li> }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-expenseType="@Model.ExpenseType" asp-route-vehicleId="@Model.VehicleId" asp-route-tripId="@Model.TripId" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize"><i class="bi bi-chevron-right"></i></a></li></ul></nav>
+        }
+        </div>
+    }
+    else
+    {
+        <div class="expenses-empty-state"><span><i class="bi bi-receipt"></i></span><h3>Chưa có chi phí phù hợp</h3><p>Thử thay đổi bộ lọc hoặc tạo khoản chi đầu tiên.</p><a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm chi phí</a></div>
+    }
+</section>
+
+@section Styles { <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" /><link rel="stylesheet" href="~/css/expenses.css" asp-append-version="true" /> }
+@section Scripts { <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script><script src="~/js/expenses.js" asp-append-version="true"></script> }

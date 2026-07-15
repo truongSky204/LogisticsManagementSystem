@@ -11,7 +11,7 @@
 - [x] Trips
 - [x] Maintenance
 - [x] Fuel
-- [ ] Expenses
-- [ ] Payments
+- [x] Expenses
+- [x] Payments
 - [ ] Users
 - [ ] Reports

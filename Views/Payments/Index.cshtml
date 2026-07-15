@@ -1,0 +1,159 @@
+@model PaymentIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Quản lý thanh toán";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var successMessage = TempData["PaymentSuccessMessage"]?.ToString();
+    var errorMessage = TempData["PaymentErrorMessage"]?.ToString();
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
+
+    string NextSortDirection(string column) =>
+        Model.SortBy == column && Model.SortDirection == "asc" ? "desc" : "asc";
+    string SortIcon(string column) =>
+        Model.SortBy != column
+            ? "bi-arrow-down-up"
+            : Model.SortDirection == "asc" ? "bi-arrow-up" : "bi-arrow-down";
+}
+
+<div class="payments-page-heading">
+    <div>
+        <nav aria-label="Đường dẫn">
+            <ol class="breadcrumb payments-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thanh toán</li>
+            </ol>
+        </nav>
+        <h1>Quản lý thanh toán</h1>
+        <p>Theo dõi công nợ và trạng thái thanh toán của các đơn vận chuyển.</p>
+    </div>
+    <a class="btn btn-primary payments-primary-button" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm thanh toán</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+{
+    var isSuccess = !string.IsNullOrWhiteSpace(successMessage);
+    var message = isSuccess ? successMessage : errorMessage;
+    <div id="paymentFlashMessage"
+         class="alert @(isSuccess ? "alert-success" : "alert-danger")"
+         role="alert"
+         data-type="@(isSuccess ? "success" : "error")"
+         data-message="@message">@message</div>
+}
+
+<section class="payments-filter-card" aria-label="Tìm kiếm và lọc thanh toán">
+    <form asp-action="Index" method="get" class="payments-filter-form" id="paymentFilterForm">
+        <input type="hidden" name="SortBy" value="@Model.SortBy" />
+        <input type="hidden" name="SortDirection" value="@Model.SortDirection" />
+        <div class="payments-filter-field payments-filter-search">
+            <label asp-for="SearchTerm">Tìm kiếm</label>
+            <div class="payments-input-icon-wrap">
+                <i class="bi bi-search"></i>
+                <input asp-for="SearchTerm" class="form-control" placeholder="Mã đơn, mã hoặc tên khách hàng..." />
+            </div>
+        </div>
+        <div class="payments-filter-field">
+            <label asp-for="CustomerId">Khách hàng</label>
+            <select asp-for="CustomerId" class="form-select">
+                <option value="">Tất cả khách hàng</option>
+                @foreach (var customer in Model.Customers)
+                {
+                    <option value="@customer.Value">@customer.DisplayName</option>
+                }
+            </select>
+        </div>
+        <div class="payments-filter-field">
+            <label asp-for="Status">Trạng thái</label>
+            <select asp-for="Status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+        </div>
+        <div class="payments-filter-field"><label asp-for="DateFrom">Từ ngày</label><input asp-for="DateFrom" class="form-control" type="date" /></div>
+        <div class="payments-filter-field"><label asp-for="DateTo">Đến ngày</label><input asp-for="DateTo" class="form-control" type="date" /></div>
+        <div class="payments-filter-field"><label asp-for="PageSize">Hiển thị</label><select asp-for="PageSize" class="form-select" id="paymentPageSize"><option value="10">10 dòng</option><option value="20">20 dòng</option><option value="50">50 dòng</option></select></div>
+        <div class="payments-filter-actions">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Áp dụng</button>
+            <a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i> Đặt lại</a>
+        </div>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.DateRangeError))
+    {
+        <p class="payments-filter-error"><i class="bi bi-exclamation-circle"></i> @Model.DateRangeError</p>
+    }
+</section>
+
+<section class="payments-table-card" aria-label="Danh sách thanh toán">
+    <div class="payments-table-heading"><div><h2>Danh sách thanh toán</h2><p>Tìm thấy <strong>@Model.TotalItems</strong> hồ sơ phù hợp.</p></div><span><i class="bi bi-credit-card"></i></span></div>
+    @if (Model.Items.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table payments-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-customerId="@Model.CustomerId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="order" asp-route-sortDirection="@NextSortDirection("order")" asp-route-pageSize="@Model.PageSize">Mã đơn <i class="bi @SortIcon("order")"></i></a></th>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-customerId="@Model.CustomerId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="customer" asp-route-sortDirection="@NextSortDirection("customer")" asp-route-pageSize="@Model.PageSize">Khách hàng <i class="bi @SortIcon("customer")"></i></a></th>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-customerId="@Model.CustomerId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="amount" asp-route-sortDirection="@NextSortDirection("amount")" asp-route-pageSize="@Model.PageSize">Số tiền <i class="bi @SortIcon("amount")"></i></a></th>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-customerId="@Model.CustomerId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="paymentDate" asp-route-sortDirection="@NextSortDirection("paymentDate")" asp-route-pageSize="@Model.PageSize">Ngày thanh toán <i class="bi @SortIcon("paymentDate")"></i></a></th>
+                        <th><a asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-customerId="@Model.CustomerId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="status" asp-route-sortDirection="@NextSortDirection("status")" asp-route-pageSize="@Model.PageSize">Trạng thái <i class="bi @SortIcon("status")"></i></a></th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var payment in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>@payment.OrderCode</strong></td>
+                            <td>@payment.CustomerDisplayName</td>
+                            <td class="payments-amount">@payment.Amount.ToString("N0", viCulture) ₫</td>
+                            <td>@payment.PaymentDate.ToString("dd/MM/yyyy")</td>
+                            <td><span class="payment-record-status @payment.StatusCssClass">@payment.StatusDisplayName</span></td>
+                            <td>
+                                <div class="payments-row-actions">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@payment.Id" title="Chi tiết"><i class="bi bi-eye"></i></a>
+                                    <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@payment.Id" title="Chỉnh sửa"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="Delete" asp-route-id="@payment.Id" method="post" asp-antiforgery="true" class="d-inline js-delete-payment" data-order="@payment.OrderCode">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Xóa"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="payments-table-footer">
+            <p>Hiển thị <strong>@Model.FirstItemNumber–@Model.LastItemNumber</strong> trong <strong>@Model.TotalItems</strong> hồ sơ.</p>
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Phân trang thanh toán"><ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-customerId="@Model.CustomerId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize"><i class="bi bi-chevron-left"></i></a></li>
+                    @for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.Page ? "active" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-customerId="@Model.CustomerId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@pageNumber" asp-route-pageSize="@Model.PageSize">@pageNumber</a></li>
+                    }
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : null)"><a class="page-link" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-customerId="@Model.CustomerId" asp-route-status="@Model.Status" asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")" asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")" asp-route-sortBy="@Model.SortBy" asp-route-sortDirection="@Model.SortDirection" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize"><i class="bi bi-chevron-right"></i></a></li>
+                </ul></nav>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="payments-empty-state"><span><i class="bi bi-credit-card"></i></span><h3>Chưa có thanh toán phù hợp</h3><p>Thử thay đổi bộ lọc hoặc tạo hồ sơ thanh toán đầu tiên.</p><a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-circle"></i> Thêm thanh toán</a></div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/payments.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/payments.js" asp-append-version="true"></script>
+}

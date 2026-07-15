@@ -1,0 +1,21 @@
+@model PaymentDetailsViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Chi tiết thanh toán";
+    var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+    var vietnamOffset = TimeSpan.FromHours(7);
+}
+
+<div class="payments-page-heading"><div><nav aria-label="Đường dẫn"><ol class="breadcrumb payments-breadcrumb"><li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li><li class="breadcrumb-item"><a asp-action="Index">Thanh toán</a></li><li class="breadcrumb-item active">Chi tiết</li></ol></nav><div class="payments-title-row"><h1>@Model.OrderCode</h1><span class="payment-record-status @Model.StatusCssClass">@Model.StatusDisplayName</span></div><p>Thông tin thanh toán của đơn vận chuyển.</p></div><a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i> Chỉnh sửa</a></div>
+
+<section class="payments-amount-card"><span><i class="bi bi-cash-stack"></i></span><div><small>Số tiền</small><strong>@Model.Amount.ToString("N0", viCulture) ₫</strong></div><div><small>Ngày thanh toán</small><strong>@Model.PaymentDate.ToString("dd/MM/yyyy")</strong></div></section>
+
+<div class="payments-detail-grid">
+    <section class="payments-info-card"><div class="payments-card-heading"><span><i class="bi bi-person-vcard"></i></span><div><h2>Đơn và khách hàng</h2><p>Đối tượng của hồ sơ thanh toán.</p></div></div><dl><div><dt>Mã đơn</dt><dd>@Model.OrderCode</dd></div><div><dt>Mã khách hàng</dt><dd>@Model.CustomerCode</dd></div><div><dt>Khách hàng</dt><dd>@Model.CustomerName</dd></div><div><dt>Trạng thái</dt><dd><span class="payment-record-status @Model.StatusCssClass">@Model.StatusDisplayName</span></dd></div></dl></section>
+    <section class="payments-info-card"><div class="payments-card-heading"><span><i class="bi bi-clock-history"></i></span><div><h2>Thông tin hệ thống</h2><p>Lịch sử tạo và cập nhật.</p></div></div><dl><div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div><div><dt>Người tạo</dt><dd>@(Model.CreatedBy ?? "Hệ thống")</dd></div><div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div><div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div></dl></section>
+</div>
+
+<div class="payments-details-footer"><a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại danh sách</a></div>
+
+@section Styles { <link rel="stylesheet" href="~/css/payments.css" asp-append-version="true" /> }

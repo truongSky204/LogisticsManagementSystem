@@ -1,0 +1,59 @@
+.expenses-page-heading { align-items: flex-end; display: flex; gap: 1.25rem; justify-content: space-between; margin-bottom: 1.4rem; }
+.expenses-page-heading h1 { color: #183153; font-size: clamp(1.55rem, 2.5vw, 2rem); font-weight: 750; margin: .25rem 0 .35rem; }
+.expenses-page-heading p, .expenses-table-heading p, .expenses-section-heading p, .expenses-card-heading p { color: #6c7a90; margin: 0; }
+.expenses-breadcrumb { font-size: .84rem; margin: 0; }
+.expenses-primary-button, .expenses-form-actions .btn { align-items: center; border-radius: .65rem; display: inline-flex; gap: .4rem; white-space: nowrap; }
+.expenses-filter-card, .expenses-table-card, .expenses-form-card, .expenses-info-card, .expenses-amount-card { background: #fff; border: 1px solid #e5eaf1; border-radius: .9rem; box-shadow: 0 .2rem .85rem rgb(34 55 89 / 6%); }
+.expenses-filter-card { margin-bottom: 1.2rem; padding: 1rem; }
+.expenses-filter-form { align-items: end; display: grid; gap: .8rem; grid-template-columns: minmax(220px, 1.5fr) repeat(6, minmax(125px, 1fr)) auto; }
+.expenses-filter-field label { color: #4c5b72; display: block; font-size: .78rem; font-weight: 700; margin-bottom: .3rem; }
+.expenses-input-icon-wrap, .expenses-readonly-field { position: relative; }
+.expenses-input-icon-wrap i, .expenses-readonly-field i { color: #8793a7; left: .75rem; position: absolute; top: 50%; transform: translateY(-50%); }
+.expenses-input-icon-wrap input, .expenses-readonly-field input { padding-left: 2.15rem; }
+.expenses-filter-actions { display: flex; gap: .4rem; }
+.expenses-filter-error { color: #b42318; font-size: .82rem; margin: .7rem 0 0; }
+.expenses-table-card, .expenses-form-card { overflow: hidden; }
+.expenses-table-heading { align-items: center; border-bottom: 1px solid #edf0f5; display: flex; justify-content: space-between; padding: 1rem 1.15rem; }
+.expenses-table-heading h2, .expenses-section-heading h2, .expenses-card-heading h2 { color: #283952; font-size: 1rem; font-weight: 750; margin: 0 0 .15rem; }
+.expenses-table-heading > span, .expenses-section-heading > span, .expenses-card-heading > span { align-items: center; background: #eef4ff; border-radius: .65rem; color: #335eea; display: inline-flex; flex: 0 0 auto; height: 2.5rem; justify-content: center; width: 2.5rem; }
+.expenses-table th { background: #f7f9fc; color: #5d6a7f; font-size: .73rem; padding: .8rem .7rem; text-transform: uppercase; white-space: nowrap; }
+.expenses-table th a { color: inherit; text-decoration: none; }
+.expenses-table td { border-color: #edf0f5; color: #3c4b62; font-size: .84rem; padding: .8rem .7rem; }
+.expenses-amount { color: #b54708 !important; font-weight: 750; white-space: nowrap; }
+.expenses-notes { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.expense-type { border-radius: 999px; display: inline-flex; font-size: .72rem; font-weight: 700; padding: .3rem .65rem; white-space: nowrap; }
+.expense-type-info { background: #e0f2fe; color: #075985; }
+.expense-type-warning { background: #fff4d6; color: #8a6100; }
+.expense-type-primary { background: #ede9fe; color: #5b21b6; }
+.expense-type-secondary { background: #edf0f5; color: #536175; }
+.expenses-row-actions { display: flex; gap: .3rem; justify-content: flex-end; }
+.expenses-table-footer { align-items: center; color: #6b778c; display: flex; font-size: .82rem; justify-content: space-between; padding: 1rem 1.15rem; }
+.expenses-table-footer p { margin: 0; }
+.expenses-empty-state { color: #6f7c90; padding: 3.5rem 1rem; text-align: center; }
+.expenses-empty-state > span { color: #5c79d8; display: block; font-size: 2.4rem; }
+.expenses-empty-state h3 { color: #33435c; font-size: 1.15rem; margin-top: .5rem; }
+.expenses-form-section { border-bottom: 1px solid #edf0f5; padding: 1.35rem; }
+.expenses-section-heading, .expenses-card-heading { align-items: center; display: flex; gap: .75rem; margin-bottom: 1rem; }
+.expenses-required-label::after { color: #d92d20; content: " *"; }
+.expenses-field-validation { display: block; font-size: .78rem; margin-top: .3rem; }
+.expenses-validation-summary:empty { display: none; }
+.expenses-validation-summary { border: 0; border-radius: 0; margin: 0; }
+.expenses-form-actions { display: flex; justify-content: space-between; padding: 1.1rem 1.35rem; }
+.expenses-title-row { align-items: center; display: flex; flex-wrap: wrap; gap: .7rem; }
+.expenses-amount-card { align-items: center; display: flex; gap: 1rem; margin-bottom: 1rem; padding: 1.1rem 1.2rem; }
+.expenses-amount-card > span { align-items: center; background: #ecfdf3; border-radius: .7rem; color: #087443; display: inline-flex; font-size: 1.3rem; height: 3rem; justify-content: center; width: 3rem; }
+.expenses-amount-card div { display: flex; flex-direction: column; }
+.expenses-amount-card small { color: #748096; }
+.expenses-amount-card strong { color: #183153; font-size: 1.35rem; }
+.expenses-detail-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.expenses-info-card { padding: 1.2rem; }
+.expenses-info-card dl { margin: 0; }
+.expenses-info-card dl > div { border-bottom: 1px solid #edf0f5; display: grid; gap: .75rem; grid-template-columns: minmax(120px, .4fr) 1fr; padding: .6rem 0; }
+.expenses-info-card dl > div:last-child { border-bottom: 0; }
+.expenses-info-card dt { color: #748096; font-size: .82rem; font-weight: 600; }
+.expenses-info-card dd { color: #33435b; font-size: .86rem; margin: 0; overflow-wrap: anywhere; text-align: right; }
+.expenses-details-footer { margin-top: 1.2rem; }
+.is-trip-linked { background-color: #f7f9fc; cursor: not-allowed; }
+@media (max-width: 1599.98px) { .expenses-filter-form { grid-template-columns: repeat(4, minmax(0, 1fr)); } .expenses-filter-search { grid-column: span 2; } }
+@media (max-width: 767.98px) { .expenses-page-heading { align-items: stretch; flex-direction: column; } .expenses-primary-button { justify-content: center; } .expenses-filter-form { grid-template-columns: 1fr 1fr; } .expenses-filter-search, .expenses-filter-actions { grid-column: 1 / -1; } .expenses-filter-actions .btn { flex: 1; } .expenses-table-footer { align-items: flex-start; flex-direction: column; gap: .75rem; } .expenses-detail-grid { grid-template-columns: 1fr; } }
+@media (max-width: 479.98px) { .expenses-filter-form { grid-template-columns: 1fr; } .expenses-filter-search, .expenses-filter-actions { grid-column: auto; } .expenses-form-actions { flex-direction: column-reverse; gap: .6rem; } .expenses-form-actions .btn { justify-content: center; } .expenses-info-card dl > div { grid-template-columns: 1fr; gap: .15rem; } .expenses-info-card dd { text-align: left; } }

@@ -1,0 +1,21 @@
+@model ExpenseFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm chi phí";
+    var canCreate = Model.Vehicles.Count > 0;
+}
+
+<div class="expenses-page-heading"><div><nav aria-label="Đường dẫn"><ol class="breadcrumb expenses-breadcrumb"><li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li><li class="breadcrumb-item"><a asp-action="Index">Chi phí</a></li><li class="breadcrumb-item active">Thêm mới</li></ol></nav><h1>Thêm chi phí</h1><p>Ghi nhận chi phí vận hành theo xe và chuyến đi.</p></div></div>
+
+@if (!canCreate)
+{
+    <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i> Chưa có phương tiện để ghi nhận chi phí.</div>
+}
+
+<form asp-action="Create" method="post" asp-antiforgery="true" class="expenses-form-card" novalidate>
+    <partial name="_ExpenseForm" model="Model" />
+    <div class="expenses-form-actions"><a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại</a><button class="btn btn-primary" type="submit" disabled="@(!canCreate)"><i class="bi bi-check2-circle"></i> Lưu chi phí</button></div>
+</form>
+
+@section Styles { <link rel="stylesheet" href="~/css/expenses.css" asp-append-version="true" /> }
+@section Scripts { <partial name="_ValidationScriptsPartial" /><script src="~/js/expenses.js" asp-append-version="true"></script> }

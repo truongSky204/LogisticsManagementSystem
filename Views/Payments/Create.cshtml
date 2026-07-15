@@ -1,0 +1,18 @@
+@model PaymentFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm thanh toán";
+    var canCreate = Model.Orders.Count > 0;
+}
+
+<div class="payments-page-heading"><div><nav aria-label="Đường dẫn"><ol class="breadcrumb payments-breadcrumb"><li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a></li><li class="breadcrumb-item"><a asp-action="Index">Thanh toán</a></li><li class="breadcrumb-item active">Thêm mới</li></ol></nav><h1>Thêm thanh toán</h1><p>Tạo hồ sơ thanh toán và đồng bộ trạng thái đơn vận chuyển.</p></div></div>
+
+@if (!canCreate) { <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i> Không có đơn vận chuyển đủ điều kiện để tạo thanh toán.</div> }
+
+<form asp-action="Create" method="post" asp-antiforgery="true" class="payments-form-card" novalidate>
+    <partial name="_PaymentForm" model="Model" />
+    <div class="payments-form-actions"><a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> Quay lại</a><button class="btn btn-primary" type="submit" disabled="@(!canCreate)"><i class="bi bi-check2-circle"></i> Lưu thanh toán</button></div>
+</form>
+
+@section Styles { <link rel="stylesheet" href="~/css/payments.css" asp-append-version="true" /> }
+@section Scripts { <partial name="_ValidationScriptsPartial" /><script src="~/js/payments.js" asp-append-version="true"></script> }

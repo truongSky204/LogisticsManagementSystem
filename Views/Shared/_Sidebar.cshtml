@@ -127,14 +127,24 @@
                 <span>Nhiên liệu</span>
             </a>
         }
-        <span class="sidebar-link is-disabled" aria-disabled="true">
-            <i class="bi bi-receipt" aria-hidden="true"></i>
-            <span>Chi phí</span>
-        </span>
-        <span class="sidebar-link is-disabled" aria-disabled="true">
-            <i class="bi bi-credit-card" aria-hidden="true"></i>
-            <span>Thanh toán</span>
-        </span>
+        @if (User.IsInRole(ApplicationRoles.Admin) ||
+             User.IsInRole(ApplicationRoles.Accountant))
+        {
+            <a class="@LinkClass("Expenses")"
+               asp-controller="Expenses"
+               asp-action="Index"
+               aria-current="@AriaCurrent("Expenses")">
+                <i class="bi bi-receipt" aria-hidden="true"></i>
+                <span>Chi phí</span>
+            </a>
+            <a class="@LinkClass("Payments")"
+               asp-controller="Payments"
+               asp-action="Index"
+               aria-current="@AriaCurrent("Payments")">
+                <i class="bi bi-credit-card" aria-hidden="true"></i>
+                <span>Thanh toán</span>
+            </a>
+        }
         <span class="sidebar-link is-disabled" aria-disabled="true">
             <i class="bi bi-bar-chart" aria-hidden="true"></i>
             <span>Báo cáo</span>

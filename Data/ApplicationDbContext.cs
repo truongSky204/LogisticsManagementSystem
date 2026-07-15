@@ -11,8 +11,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Driver> Drivers => Set<Driver>();
+    public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<FuelTransaction> FuelTransactions => Set<FuelTransaction>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<TransportOrder> TransportOrders => Set<TransportOrder>();
     public DbSet<TransportRoute> TransportRoutes => Set<TransportRoute>();
     public DbSet<Trip> Trips => Set<Trip>();

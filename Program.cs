@@ -11,8 +11,10 @@ using TransportLogisticsManagement.Identity;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Customers;
 using TransportLogisticsManagement.Repositories.Drivers;
+using TransportLogisticsManagement.Repositories.Expenses;
 using TransportLogisticsManagement.Repositories.Fuel;
 using TransportLogisticsManagement.Repositories.Maintenance;
+using TransportLogisticsManagement.Repositories.Payments;
 using TransportLogisticsManagement.Repositories.Routes;
 using TransportLogisticsManagement.Repositories.TransportOrders;
 using TransportLogisticsManagement.Repositories.Trips;
@@ -22,8 +24,10 @@ using TransportLogisticsManagement.Repositories.Warehouses;
 using TransportLogisticsManagement.Services.Dashboard;
 using TransportLogisticsManagement.Services.Customers;
 using TransportLogisticsManagement.Services.Drivers;
+using TransportLogisticsManagement.Services.Expenses;
 using TransportLogisticsManagement.Services.Fuel;
 using TransportLogisticsManagement.Services.Maintenance;
+using TransportLogisticsManagement.Services.Payments;
 using TransportLogisticsManagement.Services.Routes;
 using TransportLogisticsManagement.Services.TransportOrders;
 using TransportLogisticsManagement.Services.Trips;
@@ -93,6 +97,10 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
             ApplicationRoles.Dispatcher));
+    options.AddPolicy(AuthorizationPolicies.ManageExpenses,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Accountant));
     options.AddPolicy(AuthorizationPolicies.ManageFuel,
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
@@ -101,6 +109,10 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
             ApplicationRoles.Dispatcher));
+    options.AddPolicy(AuthorizationPolicies.ManagePayments,
+        policy => policy.RequireRole(
+            ApplicationRoles.Admin,
+            ApplicationRoles.Accountant));
     options.AddPolicy(AuthorizationPolicies.ManageRoutes,
         policy => policy.RequireRole(
             ApplicationRoles.Admin,
@@ -149,10 +161,14 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IDriverRepository, DriverRepository>();
 builder.Services.AddScoped<IDriverService, DriverService>();
+builder.Services.AddScoped<IExpenseRepository, ExpenseRepository>();
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
 builder.Services.AddScoped<IFuelTransactionRepository, FuelTransactionRepository>();
 builder.Services.AddScoped<IFuelTransactionService, FuelTransactionService>();
 builder.Services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
 builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
+builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<ITransportRouteRepository, TransportRouteRepository>();
 builder.Services.AddScoped<ITransportRouteService, TransportRouteService>();
 builder.Services.AddScoped<ITransportOrderRepository, TransportOrderRepository>();

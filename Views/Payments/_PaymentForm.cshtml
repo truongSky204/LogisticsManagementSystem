@@ -1,0 +1,67 @@
+@model PaymentFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger payments-validation-summary" role="alert"></div>
+
+<section class="payments-form-section">
+    <div class="payments-section-heading"><span><i class="bi bi-box-seam"></i></span><div><h2>Đơn vận chuyển</h2><p>Khách hàng được lấy tự động từ đơn, không thể thay đổi độc lập.</p></div></div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <label asp-for="TransportOrderId" class="form-label payments-required-label"></label>
+            @if (Model.IsOrderLocked)
+            {
+                <input asp-for="TransportOrderId" type="hidden" />
+                <select asp-for="TransportOrderId" class="form-select" id="paymentOrderSelect" disabled>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <option value="@order.Value" data-customer-id="@order.CustomerId" data-customer-name="@order.CustomerDisplayName" data-current-status="@order.CurrentPaymentStatus">@order.DisplayName</option>
+                    }
+                </select>
+                <div class="form-text">Không thể đổi đơn sau khi đã ghi nhận thanh toán.</div>
+            }
+            else
+            {
+                <select asp-for="TransportOrderId" class="form-select" id="paymentOrderSelect">
+                    <option value="">-- Chọn đơn vận chuyển --</option>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <option value="@order.Value" data-customer-id="@order.CustomerId" data-customer-name="@order.CustomerDisplayName" data-current-status="@order.CurrentPaymentStatus">@order.DisplayName</option>
+                    }
+                </select>
+            }
+            <span asp-validation-for="TransportOrderId" class="text-danger payments-field-validation"></span>
+        </div>
+        <div class="col-lg-5">
+            <label asp-for="CustomerId" class="form-label payments-required-label"></label>
+            <input asp-for="CustomerId" type="hidden" id="paymentCustomerId" />
+            <div class="payments-readonly-field"><i class="bi bi-person-vcard"></i><input class="form-control" id="paymentCustomerName" value="@Model.CustomerDisplayName" placeholder="Chọn đơn để hiển thị khách hàng" readonly /></div>
+            <span asp-validation-for="CustomerId" class="text-danger payments-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="payments-form-section">
+    <div class="payments-section-heading"><span><i class="bi bi-credit-card"></i></span><div><h2>Thông tin thanh toán</h2><p>Nhập số tiền, ngày ghi nhận và trạng thái hiện tại.</p></div></div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Amount" class="form-label payments-required-label"></label>
+            <div class="input-group"><input asp-for="Amount" class="form-control" type="number" min="0.01" step="1000" placeholder="0" /><span class="input-group-text">VNĐ</span></div>
+            <span asp-validation-for="Amount" class="text-danger payments-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="PaymentDate" class="form-label payments-required-label"></label>
+            <input asp-for="PaymentDate" class="form-control" type="date" />
+            <span asp-validation-for="PaymentDate" class="text-danger payments-field-validation"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label payments-required-label"></label>
+            <select asp-for="Status" class="form-select" id="paymentStatusSelect">
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Value">@status.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="Status" class="text-danger payments-field-validation"></span>
+            <div class="form-text">Trạng thái chỉ được chuyển tiếp, không thể quay lại bước trước.</div>
+        </div>
+    </div>
+</section>

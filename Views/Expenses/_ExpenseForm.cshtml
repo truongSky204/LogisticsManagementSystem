@@ -1,0 +1,72 @@
+@model ExpenseFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger expenses-validation-summary" role="alert"></div>
+
+<section class="expenses-form-section">
+    <div class="expenses-section-heading">
+        <span><i class="bi bi-receipt" aria-hidden="true"></i></span>
+        <div><h2>Phân loại chi phí</h2><p>Chọn nhóm chi phí và nhập số tiền phát sinh.</p></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="ExpenseType" class="form-label expenses-required-label"></label>
+            <select asp-for="ExpenseType" class="form-select">
+                @foreach (var type in Model.ExpenseTypes)
+                {
+                    <option value="@type.Value">@type.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="ExpenseType" class="text-danger expenses-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Amount" class="form-label expenses-required-label"></label>
+            <div class="input-group">
+                <input asp-for="Amount" class="form-control" type="number" min="0.01" step="1000" placeholder="0" />
+                <span class="input-group-text">VNĐ</span>
+            </div>
+            <span asp-validation-for="Amount" class="text-danger expenses-field-validation"></span>
+        </div>
+    </div>
+</section>
+
+<section class="expenses-form-section">
+    <div class="expenses-section-heading">
+        <span><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+        <div><h2>Nguồn phát sinh</h2><p>Chuyến đi là tùy chọn; nếu chọn, phương tiện phải đúng với phân công của chuyến.</p></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="TripId" class="form-label"></label>
+            <select asp-for="TripId" class="form-select" id="expenseTripSelect">
+                <option value="">-- Không gắn với chuyến --</option>
+                @foreach (var trip in Model.Trips)
+                {
+                    <option value="@trip.Value" data-vehicle-id="@trip.VehicleId" data-vehicle-name="@trip.VehicleDisplayName">@trip.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="TripId" class="text-danger expenses-field-validation"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="VehicleId" class="form-label expenses-required-label"></label>
+            <select asp-for="VehicleId" class="form-select" id="expenseVehicleSelect">
+                <option value="">-- Chọn phương tiện --</option>
+                @foreach (var vehicle in Model.Vehicles)
+                {
+                    <option value="@vehicle.Value">@vehicle.DisplayName</option>
+                }
+            </select>
+            <span asp-validation-for="VehicleId" class="text-danger expenses-field-validation"></span>
+            <div class="form-text" id="expenseVehicleHelp">Có thể chọn xe trực tiếp khi chi phí không thuộc chuyến cụ thể.</div>
+        </div>
+    </div>
+</section>
+
+<section class="expenses-form-section">
+    <div class="expenses-section-heading">
+        <span><i class="bi bi-card-text" aria-hidden="true"></i></span>
+        <div><h2>Ghi chú</h2><p>Mô tả hóa đơn, mục đích hoặc thông tin đối soát nếu cần.</p></div>
+    </div>
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control js-trim-expense-input" rows="4" placeholder="Nhập ghi chú tối đa 1.000 ký tự"></textarea>
+    <span asp-validation-for="Notes" class="text-danger expenses-field-validation"></span>
+</section>
