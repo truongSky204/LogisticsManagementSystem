@@ -18,5 +18,7 @@ public sealed class VehicleDetailsViewModel
     public required string StatusCssClass { get; init; }
     public string? Notes { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
+    public required string CreatedBy { get; init; }
     public DateTimeOffset? UpdatedAt { get; init; }
+    public string? UpdatedBy { get; init; }
 }

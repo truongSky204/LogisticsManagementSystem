@@ -7,13 +7,15 @@ using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Enums;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Customers;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Customers;
 
 namespace TransportLogisticsManagement.Services.Customers;
 
 public sealed partial class CustomerService(
     ICustomerRepository customerRepository,
-    IAuditLogRepository auditLogRepository) : ICustomerService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : ICustomerService
 {
     private static readonly HashSet<string> AllowedSortColumns =
     [
@@ -130,7 +132,16 @@ public sealed partial class CustomerService(
             asTracking: false,
             cancellationToken);
 
-        return customer is null ? null : MapDetails(customer);
+        if (customer is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            customer.CreatedBy,
+            customer.UpdatedBy,
+            cancellationToken);
+        return MapDetails(customer, actors);
     }
 
     public async Task PopulateFormOptionsAsync(
@@ -399,7 +410,9 @@ public sealed partial class CustomerService(
         StatusCssClass = GetStatusCssClass(customer.Status)
     };
 
-    private static CustomerDetailsViewModel MapDetails(Customer customer) => new()
+    private static CustomerDetailsViewModel MapDetails(
+        Customer customer,
+        AuditActorDisplayNames actors) => new()
     {
         Id = customer.Id,
         CustomerCode = customer.CustomerCode,
@@ -413,8 +426,8 @@ public sealed partial class CustomerService(
         StatusCssClass = GetStatusCssClass(customer.Status),
         CreatedAt = customer.CreatedAt,
         UpdatedAt = customer.UpdatedAt,
-        CreatedBy = customer.CreatedBy,
-        UpdatedBy = customer.UpdatedBy
+        CreatedBy = actors.CreatedBy,
+        UpdatedBy = actors.UpdatedBy
     };
 
     private static IReadOnlyList<CustomerStatusOptionViewModel> BuildStatusOptions()

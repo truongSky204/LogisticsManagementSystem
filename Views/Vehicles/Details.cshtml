@@ -68,7 +68,9 @@
             <div><dt>Ngày đăng kiểm</dt><dd>@Model.RegistrationDate.ToString("dd/MM/yyyy")</dd></div>
             <div><dt>Ngày hết hạn</dt><dd><span class="registration-date @Model.RegistrationExpiryCssClass">@Model.RegistrationExpiryDate.ToString("dd/MM/yyyy")</span></dd></div>
             <div><dt>Ngày tạo</dt><dd>@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy")</dd></div>
+            <div><dt>Người tạo</dt><dd>@Model.CreatedBy</dd></div>
             <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+            <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
         </dl>
     </section>
 

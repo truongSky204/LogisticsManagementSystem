@@ -2,13 +2,15 @@ using System.Globalization;
 using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Fuel;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Fuel;
 
 namespace TransportLogisticsManagement.Services.Fuel;
 
 public sealed class FuelTransactionService(
     IFuelTransactionRepository fuelRepository,
-    IAuditLogRepository auditLogRepository) : IFuelTransactionService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : IFuelTransactionService
 {
     private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
     private const decimal MaximumDatabaseAmount = 9_999_999_999_999_999.99m;
@@ -131,7 +133,16 @@ public sealed class FuelTransactionService(
             id,
             asTracking: false,
             cancellationToken);
-        return transaction is null ? null : MapDetails(transaction);
+        if (transaction is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            transaction.CreatedBy,
+            transaction.UpdatedBy,
+            cancellationToken);
+        return MapDetails(transaction, actors);
     }
 
     public async Task<bool> PopulateFormOptionsAsync(
@@ -419,7 +430,8 @@ public sealed class FuelTransactionService(
         };
 
     private static FuelTransactionDetailsViewModel MapDetails(
-        FuelTransaction transaction) => new()
+        FuelTransaction transaction,
+        AuditActorDisplayNames actors) => new()
         {
             Id = transaction.Id,
             VehicleDisplayName =
@@ -431,8 +443,8 @@ public sealed class FuelTransactionService(
             TotalAmount = transaction.TotalAmount,
             CreatedAt = transaction.CreatedAt,
             UpdatedAt = transaction.UpdatedAt,
-            CreatedBy = transaction.CreatedBy,
-            UpdatedBy = transaction.UpdatedBy
+            CreatedBy = actors.CreatedBy,
+            UpdatedBy = actors.UpdatedBy
         };
 
     private static IReadOnlyList<FuelReferenceOptionViewModel> MapReferenceOptions(

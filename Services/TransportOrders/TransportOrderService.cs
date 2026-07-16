@@ -6,13 +6,15 @@ using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Enums;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.TransportOrders;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.TransportOrders;
 
 namespace TransportLogisticsManagement.Services.TransportOrders;
 
 public sealed partial class TransportOrderService(
     ITransportOrderRepository orderRepository,
-    IAuditLogRepository auditLogRepository) : ITransportOrderService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : ITransportOrderService
 {
     private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
 
@@ -175,7 +177,16 @@ public sealed partial class TransportOrderService(
             asTracking: false,
             cancellationToken);
 
-        return order is null ? null : MapDetails(order);
+        if (order is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            order.CreatedBy,
+            order.UpdatedBy,
+            cancellationToken);
+        return MapDetails(order, actors);
     }
 
     public async Task<bool> PopulateFormOptionsAsync(
@@ -626,7 +637,8 @@ public sealed partial class TransportOrderService(
         };
 
     private static TransportOrderDetailsViewModel MapDetails(
-        TransportOrder order) => new()
+        TransportOrder order,
+        AuditActorDisplayNames actors) => new()
         {
             Id = order.Id,
             OrderCode = order.OrderCode,
@@ -647,8 +659,8 @@ public sealed partial class TransportOrderService(
             CanCancel = CanCancel(order.Status),
             CreatedAt = order.CreatedAt,
             UpdatedAt = order.UpdatedAt,
-            CreatedBy = order.CreatedBy,
-            UpdatedBy = order.UpdatedBy
+            CreatedBy = actors.CreatedBy,
+            UpdatedBy = actors.UpdatedBy
         };
 
     private static IReadOnlyList<TransportOrderStatusOptionViewModel> BuildStatusOptions() =>

@@ -5,13 +5,15 @@ using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Enums;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Trips;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Trips;
 
 namespace TransportLogisticsManagement.Services.Trips;
 
 public sealed class TripService(
     ITripRepository tripRepository,
-    IAuditLogRepository auditLogRepository) : ITripService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : ITripService
 {
     private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
     private static readonly int[] AllowedPageSizes = [10, 20, 50];
@@ -164,7 +166,16 @@ public sealed class TripService(
             id,
             asTracking: false,
             cancellationToken);
-        return trip is null ? null : MapDetails(trip);
+        if (trip is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            trip.CreatedBy,
+            trip.UpdatedBy,
+            cancellationToken);
+        return MapDetails(trip, actors);
     }
 
     public async Task<TripOperationResult> CreateAsync(
@@ -605,7 +616,9 @@ public sealed class TripService(
         CanCancel = trip.Status is TripStatus.NotStarted or TripStatus.InProgress
     };
 
-    private static TripDetailsViewModel MapDetails(Trip trip) => new()
+    private static TripDetailsViewModel MapDetails(
+        Trip trip,
+        AuditActorDisplayNames actors) => new()
     {
         Id = trip.Id,
         TripCode = trip.TripCode,
@@ -625,8 +638,8 @@ public sealed class TripService(
         StartedAt = trip.StartedAt,
         EndedAt = trip.EndedAt,
         UpdatedAt = trip.UpdatedAt,
-        CreatedBy = trip.CreatedBy,
-        UpdatedBy = trip.UpdatedBy,
+        CreatedBy = actors.CreatedBy,
+        UpdatedBy = actors.UpdatedBy,
         CanStart = trip.Status == TripStatus.NotStarted,
         CanComplete = trip.Status == TripStatus.InProgress,
         CanCancel = trip.Status is TripStatus.NotStarted or TripStatus.InProgress,

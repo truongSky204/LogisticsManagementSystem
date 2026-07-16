@@ -7,13 +7,15 @@ using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Enums;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Drivers;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Drivers;
 
 namespace TransportLogisticsManagement.Services.Drivers;
 
 public sealed partial class DriverService(
     IDriverRepository driverRepository,
-    IAuditLogRepository auditLogRepository) : IDriverService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : IDriverService
 {
     private static readonly HashSet<string> AllowedSortColumns =
     [
@@ -147,7 +149,16 @@ public sealed partial class DriverService(
             asTracking: false,
             cancellationToken);
 
-        return driver is null ? null : MapDetails(driver);
+        if (driver is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            driver.CreatedBy,
+            driver.UpdatedBy,
+            cancellationToken);
+        return MapDetails(driver, actors);
     }
 
     public async Task PopulateFormOptionsAsync(
@@ -502,7 +513,9 @@ public sealed partial class DriverService(
         LicenseExpiryCssClass = GetLicenseExpiryCssClass(driver.LicenseExpiryDate)
     };
 
-    private static DriverDetailsViewModel MapDetails(Driver driver) => new()
+    private static DriverDetailsViewModel MapDetails(
+        Driver driver,
+        AuditActorDisplayNames actors) => new()
     {
         Id = driver.Id,
         DriverCode = driver.DriverCode,
@@ -523,8 +536,8 @@ public sealed partial class DriverService(
         StatusCssClass = GetStatusCssClass(driver.Status),
         CreatedAt = driver.CreatedAt,
         UpdatedAt = driver.UpdatedAt,
-        CreatedBy = driver.CreatedBy,
-        UpdatedBy = driver.UpdatedBy
+        CreatedBy = actors.CreatedBy,
+        UpdatedBy = actors.UpdatedBy
     };
 
     private static IReadOnlyList<DriverGenderOptionViewModel> BuildGenderOptions()

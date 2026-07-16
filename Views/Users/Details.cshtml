@@ -116,7 +116,9 @@ else if (!string.IsNullOrWhiteSpace(errorMessage))
             <div><dt>Vai trò</dt><dd><span class="user-role-badge">@Model.RoleDisplayName</span></dd></div>
             <div><dt>Trạng thái</dt><dd><span class="user-status-badge @Model.StatusCssClass"><i></i>@Model.StatusDisplayName</span></dd></div>
             <div><dt>Ngày tạo</dt><dd><time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToOffset(vietnamOffset).ToString("HH:mm, dd/MM/yyyy")</time></dd></div>
+            <div><dt>Người tạo</dt><dd>@Model.CreatedBy</dd></div>
             <div><dt>Cập nhật gần nhất</dt><dd>@(Model.UpdatedAt?.ToOffset(vietnamOffset).ToString("HH:mm, dd/MM/yyyy") ?? "Chưa cập nhật")</dd></div>
+            <div><dt>Người cập nhật</dt><dd>@(Model.UpdatedBy ?? "Chưa cập nhật")</dd></div>
         </dl>
     </section>
 </div>

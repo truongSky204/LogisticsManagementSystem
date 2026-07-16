@@ -4,11 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Enums;
 using TransportLogisticsManagement.Repositories.Vehicles;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Vehicles;
 
 namespace TransportLogisticsManagement.Services.Vehicles;
 
-public sealed partial class VehicleService(IVehicleRepository vehicleRepository)
+public sealed partial class VehicleService(
+    IVehicleRepository vehicleRepository,
+    IAuditActorService auditActorService)
     : IVehicleService
 {
     private static readonly HashSet<string> AllowedSortColumns =
@@ -139,7 +142,17 @@ public sealed partial class VehicleService(IVehicleRepository vehicleRepository)
             asTracking: false,
             cancellationToken);
 
-        return vehicle is null ? null : MapDetails(vehicle);
+        if (vehicle is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            vehicle.CreatedBy,
+            vehicle.UpdatedBy,
+            cancellationToken);
+
+        return MapDetails(vehicle, actors);
     }
 
     public async Task PopulateFormOptionsAsync(
@@ -408,7 +421,9 @@ public sealed partial class VehicleService(IVehicleRepository vehicleRepository)
         StatusCssClass = GetStatusCssClass(vehicle.Status)
     };
 
-    private static VehicleDetailsViewModel MapDetails(Vehicle vehicle) => new()
+    private static VehicleDetailsViewModel MapDetails(
+        Vehicle vehicle,
+        AuditActorDisplayNames actors) => new()
     {
         Id = vehicle.Id,
         VehicleCode = vehicle.VehicleCode,
@@ -427,7 +442,9 @@ public sealed partial class VehicleService(IVehicleRepository vehicleRepository)
         StatusCssClass = GetStatusCssClass(vehicle.Status),
         Notes = vehicle.Notes,
         CreatedAt = vehicle.CreatedAt,
-        UpdatedAt = vehicle.UpdatedAt
+        CreatedBy = actors.CreatedBy,
+        UpdatedAt = vehicle.UpdatedAt,
+        UpdatedBy = actors.UpdatedBy
     };
 
     private static VehicleTypeOptionViewModel MapVehicleTypeOption(

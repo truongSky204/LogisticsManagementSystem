@@ -5,13 +5,15 @@ using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Enums;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Payments;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Payments;
 
 namespace TransportLogisticsManagement.Services.Payments;
 
 public sealed class PaymentService(
     IPaymentRepository paymentRepository,
-    IAuditLogRepository auditLogRepository) : IPaymentService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : IPaymentService
 {
     private const decimal MaximumDatabaseAmount = 9_999_999_999_999_999.99m;
     private static readonly int[] AllowedPageSizes = [10, 20, 50];
@@ -150,7 +152,16 @@ public sealed class PaymentService(
             id,
             asTracking: false,
             cancellationToken);
-        return payment is null ? null : MapDetails(payment);
+        if (payment is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            payment.CreatedBy,
+            payment.UpdatedBy,
+            cancellationToken);
+        return MapDetails(payment, actors);
     }
 
     public async Task<bool> PopulateFormOptionsAsync(
@@ -543,7 +554,9 @@ public sealed class PaymentService(
         StatusCssClass = GetStatusCssClass(payment.Status)
     };
 
-    private static PaymentDetailsViewModel MapDetails(Payment payment) => new()
+    private static PaymentDetailsViewModel MapDetails(
+        Payment payment,
+        AuditActorDisplayNames actors) => new()
     {
         Id = payment.Id,
         OrderCode = payment.TransportOrder.OrderCode,
@@ -556,8 +569,8 @@ public sealed class PaymentService(
         StatusCssClass = GetStatusCssClass(payment.Status),
         CreatedAt = payment.CreatedAt,
         UpdatedAt = payment.UpdatedAt,
-        CreatedBy = payment.CreatedBy,
-        UpdatedBy = payment.UpdatedBy
+        CreatedBy = actors.CreatedBy,
+        UpdatedBy = actors.UpdatedBy
     };
 
     private static IReadOnlyList<PaymentReferenceOptionViewModel> MapReferenceOptions(

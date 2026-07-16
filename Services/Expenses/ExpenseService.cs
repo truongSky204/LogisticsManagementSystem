@@ -3,13 +3,15 @@ using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Enums;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Expenses;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Expenses;
 
 namespace TransportLogisticsManagement.Services.Expenses;
 
 public sealed class ExpenseService(
     IExpenseRepository expenseRepository,
-    IAuditLogRepository auditLogRepository) : IExpenseService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : IExpenseService
 {
     private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
     private const decimal MaximumDatabaseAmount = 9_999_999_999_999_999.99m;
@@ -142,7 +144,16 @@ public sealed class ExpenseService(
             id,
             asTracking: false,
             cancellationToken);
-        return expense is null ? null : MapDetails(expense);
+        if (expense is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            expense.CreatedBy,
+            expense.UpdatedBy,
+            cancellationToken);
+        return MapDetails(expense, actors);
     }
 
     public async Task<bool> PopulateFormOptionsAsync(
@@ -385,7 +396,9 @@ public sealed class ExpenseService(
         CreatedAt = expense.CreatedAt
     };
 
-    private static ExpenseDetailsViewModel MapDetails(Expense expense) => new()
+    private static ExpenseDetailsViewModel MapDetails(
+        Expense expense,
+        AuditActorDisplayNames actors) => new()
     {
         Id = expense.Id,
         ExpenseType = expense.ExpenseType,
@@ -398,8 +411,8 @@ public sealed class ExpenseService(
         Notes = expense.Notes,
         CreatedAt = expense.CreatedAt,
         UpdatedAt = expense.UpdatedAt,
-        CreatedBy = expense.CreatedBy,
-        UpdatedBy = expense.UpdatedBy
+        CreatedBy = actors.CreatedBy,
+        UpdatedBy = actors.UpdatedBy
     };
 
     private static IReadOnlyList<ExpenseTypeOptionViewModel> BuildExpenseTypeOptions() =>

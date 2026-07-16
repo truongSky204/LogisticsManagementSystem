@@ -3,13 +3,15 @@ using System.Text.RegularExpressions;
 using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Warehouses;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Warehouses;
 
 namespace TransportLogisticsManagement.Services.Warehouses;
 
 public sealed partial class WarehouseService(
     IWarehouseRepository warehouseRepository,
-    IAuditLogRepository auditLogRepository) : IWarehouseService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : IWarehouseService
 {
     private static readonly HashSet<string> AllowedSortColumns =
     [
@@ -95,7 +97,16 @@ public sealed partial class WarehouseService(
             asTracking: false,
             cancellationToken);
 
-        return warehouse is null ? null : MapDetails(warehouse);
+        if (warehouse is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            warehouse.CreatedBy,
+            warehouse.UpdatedBy,
+            cancellationToken);
+        return MapDetails(warehouse, actors);
     }
 
     public async Task<WarehouseOperationResult> CreateAsync(
@@ -277,7 +288,9 @@ public sealed partial class WarehouseService(
             ManagerName = warehouse.ManagerName
         };
 
-    private static WarehouseDetailsViewModel MapDetails(Warehouse warehouse) =>
+    private static WarehouseDetailsViewModel MapDetails(
+        Warehouse warehouse,
+        AuditActorDisplayNames actors) =>
         new()
         {
             Id = warehouse.Id,
@@ -287,8 +300,8 @@ public sealed partial class WarehouseService(
             ManagerName = warehouse.ManagerName,
             CreatedAt = warehouse.CreatedAt,
             UpdatedAt = warehouse.UpdatedAt,
-            CreatedBy = warehouse.CreatedBy,
-            UpdatedBy = warehouse.UpdatedBy
+            CreatedBy = actors.CreatedBy,
+            UpdatedBy = actors.UpdatedBy
         };
 
     private static void ValidateRequiredText(

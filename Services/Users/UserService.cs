@@ -5,13 +5,15 @@ using TransportLogisticsManagement.Constants;
 using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Users;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Users;
 
 namespace TransportLogisticsManagement.Services.Users;
 
 public sealed partial class UserService(
     IUserRepository userRepository,
-    IAuditLogRepository auditLogRepository) : IUserService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : IUserService
 {
     private static readonly int[] AllowedPageSizes = [10, 20, 50];
 
@@ -89,6 +91,10 @@ public sealed partial class UserService(
 
         var roles = await userRepository.GetCurrentRolesAsync(user, cancellationToken);
         var roleName = roles.FirstOrDefault() ?? string.Empty;
+        var actors = await auditActorService.ResolveAsync(
+            user.CreatedBy,
+            user.UpdatedBy,
+            cancellationToken);
 
         return new UserDetailsViewModel
         {
@@ -102,7 +108,9 @@ public sealed partial class UserService(
             IsActive = user.IsActive,
             IsCurrentUser = user.Id == currentUserId,
             CreatedAt = user.CreatedAt,
-            UpdatedAt = user.UpdatedAt
+            CreatedBy = actors.CreatedBy,
+            UpdatedAt = user.UpdatedAt,
+            UpdatedBy = actors.UpdatedBy
         };
     }
 

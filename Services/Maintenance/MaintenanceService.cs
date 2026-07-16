@@ -6,13 +6,15 @@ using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Enums;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Maintenance;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Maintenance;
 
 namespace TransportLogisticsManagement.Services.Maintenance;
 
 public sealed partial class MaintenanceService(
     IMaintenanceRepository maintenanceRepository,
-    IAuditLogRepository auditLogRepository) : IMaintenanceService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : IMaintenanceService
 {
     private static readonly HashSet<string> AllowedSortColumns =
     [
@@ -142,7 +144,16 @@ public sealed partial class MaintenanceService(
             id,
             asTracking: false,
             cancellationToken);
-        return record is null ? null : MapDetails(record);
+        if (record is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            record.CreatedBy,
+            record.UpdatedBy,
+            cancellationToken);
+        return MapDetails(record, actors);
     }
 
     public async Task<bool> PopulateFormOptionsAsync(
@@ -568,7 +579,8 @@ public sealed partial class MaintenanceService(
         };
 
     private static MaintenanceDetailsViewModel MapDetails(
-        MaintenanceRecord record) => new()
+        MaintenanceRecord record,
+        AuditActorDisplayNames actors) => new()
         {
             Id = record.Id,
             VehicleId = record.VehicleId,
@@ -582,8 +594,8 @@ public sealed partial class MaintenanceService(
             StatusCssClass = GetStatusCssClass(record.Status),
             CreatedAt = record.CreatedAt,
             UpdatedAt = record.UpdatedAt,
-            CreatedBy = record.CreatedBy,
-            UpdatedBy = record.UpdatedBy
+            CreatedBy = actors.CreatedBy,
+            UpdatedBy = actors.UpdatedBy
         };
 
     private static IReadOnlyList<MaintenanceReferenceOptionViewModel> MapVehicleOptions(

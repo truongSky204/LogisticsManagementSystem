@@ -3,13 +3,15 @@ using System.Text.RegularExpressions;
 using TransportLogisticsManagement.Entities;
 using TransportLogisticsManagement.Repositories.AuditLogs;
 using TransportLogisticsManagement.Repositories.Routes;
+using TransportLogisticsManagement.Services.AuditActors;
 using TransportLogisticsManagement.ViewModels.Routes;
 
 namespace TransportLogisticsManagement.Services.Routes;
 
 public sealed partial class TransportRouteService(
     ITransportRouteRepository routeRepository,
-    IAuditLogRepository auditLogRepository) : ITransportRouteService
+    IAuditLogRepository auditLogRepository,
+    IAuditActorService auditActorService) : ITransportRouteService
 {
     private static readonly HashSet<string> AllowedSortColumns =
     [
@@ -99,7 +101,16 @@ public sealed partial class TransportRouteService(
             asTracking: false,
             cancellationToken);
 
-        return route is null ? null : MapDetails(route);
+        if (route is null)
+        {
+            return null;
+        }
+
+        var actors = await auditActorService.ResolveAsync(
+            route.CreatedBy,
+            route.UpdatedBy,
+            cancellationToken);
+        return MapDetails(route, actors);
     }
 
     public async Task<TransportRouteOperationResult> CreateAsync(
@@ -307,7 +318,8 @@ public sealed partial class TransportRouteService(
         };
 
     private static TransportRouteDetailsViewModel MapDetails(
-        TransportRoute route) => new()
+        TransportRoute route,
+        AuditActorDisplayNames actors) => new()
         {
             Id = route.Id,
             Origin = route.Origin,
@@ -319,8 +331,8 @@ public sealed partial class TransportRouteService(
             EstimatedCost = route.EstimatedCost,
             CreatedAt = route.CreatedAt,
             UpdatedAt = route.UpdatedAt,
-            CreatedBy = route.CreatedBy,
-            UpdatedBy = route.UpdatedBy
+            CreatedBy = actors.CreatedBy,
+            UpdatedBy = actors.UpdatedBy
         };
 
     private static void ValidateLocation(
